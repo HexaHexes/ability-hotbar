@@ -49,9 +49,8 @@ public record SlotAssignment(@Nullable ResourceLocation abilityId, @Nullable Str
                     ? empty()
                     : new SlotAssignment(new ResourceLocation(id), mode)));
 
-    /** Network codec: presence flag, the id when assigned, then the mode. */
     /** Writes the optional assignment: a presence flag, then id + mode. */
-    public static void encode(FriendlyByteBuf buf, @Nullable SlotAssignment assignment) {
+    public static void encode(FriendlyByteBuf buf, SlotAssignment assignment) {
         ResourceLocation id = assignment.abilityId();
         buf.writeBoolean(id != null);
         if (id != null) {

@@ -46,9 +46,30 @@ public record CycleModePayload(ResourceLocation barId, int slot) {
         return new CycleModePayload(buf.readResourceLocation(), buf.readVarInt());
     }
 
-    /** Creates the payload for sending: null-safe on the bar id. */
+    /**
+     * The bar-scoped cycle request for one slot, or empty - the shared
+     * client-side knowledge both cycle surfaces build through: the state
+     * must carry the named bar with an assigned ability that has a
+     * registered mode-change adapter (the server re-checks everything;
+     * this only avoids a pointless round trip - the {@code digitSelection}
+     * shape). The keybind passes the active bar, the menu pill the bar
+     * its tab shows (they may differ - the payload carries the bar for
+     * exactly that reason).
+     */
     public static Optional<CycleModePayload> request(@Nullable BarState state,
             @Nullable ResourceLocation barId, int slot) {
+        if (state == null || barId == null || slot < 0) {
+            return Optional.empty();
+        }
+        SlotAssignment[] row = state.assignmentsOf(barId);
+        if (row == null || slot >= row.length) {
+            return Optional.empty();
+        }
+        SlotAssignment assignment = row[slot];
+        if (assignment == null || assignment.abilityId() == null
+                || !ModeChangeHandlers.has(assignment.abilityId())) {
+            return Optional.empty();
+        }
         return Optional.of(new CycleModePayload(barId, slot));
     }
 
