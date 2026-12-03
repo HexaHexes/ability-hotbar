@@ -145,13 +145,15 @@ dependencies {
     // template#126) at the version the neoforge line's floor semantics were
     // ported against (the 1.1.1 line carries every capability the pane and
     // the payloads consume).
-    def abilityCore = 'org.bitwisemadness.abilitycore:ability_core:forge-1.20.1-1.1.1-alpha.04'
+    def abilityCore = 'org.bitwisemadness.abilitycore:ability_core:forge-1.20.1-1.1.1-alpha.05'
     compileOnly abilityCore
     testImplementation abilityCore
 
     testImplementation platform('org.junit:junit-bom:5.10.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    // Compile-time too: the suite's session listener (vanilla bootstrap for
+    // this line) implements the launcher's ServiceLoader interface.
+    testImplementation 'org.junit.platform:junit-platform-launcher'
 
     // Forge ships Mixin at runtime; compile against it and run only the
     // processor for annotation processing / refmap generation.
