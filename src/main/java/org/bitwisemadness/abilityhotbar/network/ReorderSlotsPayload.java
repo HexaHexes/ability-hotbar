@@ -1,13 +1,10 @@
 package org.bitwisemadness.abilityhotbar.network;
 
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import java.util.function.Supplier;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
-import org.bitwisemadness.abilityhotbar.AbilityHotbar;
+import net.minecraftforge.network.NetworkEvent;
 import org.bitwisemadness.abilityhotbar.state.BarAssignments;
 import org.bitwisemadness.abilityhotbar.state.BarState;
 import org.bitwisemadness.abilityhotbar.state.BarStateAttachments;
@@ -27,34 +24,33 @@ import org.bitwisemadness.abilityhotbar.state.BarStateAttachments;
  * @param from   the dragged slot index
  * @param to     the drop-target slot index
  */
-public record ReorderSlotsPayload(ResourceLocation barId, int from, int to)
-        implements CustomPacketPayload {
+public record ReorderSlotsPayload(ResourceLocation barId, int from, int to) {
 
-    public static final Type<ReorderSlotsPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AbilityHotbar.MOD_ID, "reorder_slots"));
-
-    public static final StreamCodec<ByteBuf, ReorderSlotsPayload> STREAM_CODEC = StreamCodec.composite(
-            ResourceLocation.STREAM_CODEC, ReorderSlotsPayload::barId,
-            ByteBufCodecs.VAR_INT, ReorderSlotsPayload::from,
-            ByteBufCodecs.VAR_INT, ReorderSlotsPayload::to,
-            ReorderSlotsPayload::new
-    );
-
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    /** Writes the wire form: record order, field for field. */
+    public void encode(FriendlyByteBuf buf) {
+        buf.writeResourceLocation(barId());
+        buf.writeVarInt(from());
+        buf.writeVarInt(to());
     }
 
-    /** Server handler: swap fail-closed, then always echo the authoritative state. */
-    public static void handle(ReorderSlotsPayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer player) {
-                BarState current = player.getData(BarStateAttachments.BAR_STATE);
+    /** Reads what {@link #encode} wrote. */
+    public static ReorderSlotsPayload decode(FriendlyByteBuf buf) {
+        return new ReorderSlotsPayload(buf.readResourceLocation(), buf.readVarInt(), buf.readVarInt());
+    }
+
+    /**
+     * Handler (server thread via consumerMainThread).
+     */
+    public static void handle(ReorderSlotsPayload payload,
+            Supplier<NetworkEvent.Context> context) {
+        ServerPlayer player = context.get().getSender();
+        if (player == null) {
+            return; // serverbound receipt with no sender: nothing to resolve
+        }
+BarState current = BarStateAttachments.data(player);
                 BarAssignments.swap(current, payload.barId(), payload.from(), payload.to())
                         .ifPresentOrElse(
                                 applied -> BarStateSync.acceptAssignment(player, applied),
                                 () -> BarStateSync.sendSnapshot(player));
-            }
-        });
     }
 }

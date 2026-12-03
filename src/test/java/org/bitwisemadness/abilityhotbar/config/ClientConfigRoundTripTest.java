@@ -15,13 +15,12 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Drives the client spec through the load / correct / set / save / reload cycle
- * that NeoForge's configuration screen and its {@code ConfigWatcher} use, without
- * a running client.
+ * that the loader's configuration flow uses, without a running client.
  *
  * <p>Regression guard for the report that editing one {@code display.*} key reset
  * an unrelated one: {@code acceptConfig()} only skips its {@code correct()} +
- * {@code save()} pass when {@code isCorrect()} holds, and {@code ConfigWatcher}
- * reloads the whole file on any disk change - so a well-formed file must be
+ * {@code save()} pass when {@code isCorrect()} holds, and a file watcher reloads
+ * the whole file on any disk change - so a well-formed file must be
  * correct, correct nothing, and survive a write/read round trip intact.</p>
  */
 class ClientConfigRoundTripTest {
@@ -29,106 +28,91 @@ class ClientConfigRoundTripTest {
     /**
      * The live file, byte for byte (comments included - {@code isCorrect()} is
      * sensitive to them, and a shortened comment makes an otherwise valid file
-     * "incorrect" on every load).
+     * "incorrect" on every load). Forge's writer emits the spec's comments
+     * verbatim: the builder text plus a {@code Range:}/{@code Allowed Values:}
+     * line, and no default line.
      */
     private static final String REAL_FILE = """
             [display]
-            #Bar anchor: aboveHotbar, aboveXp, aboveStatus, leftEdge or rightEdge (valid with either orientation)
-            #Allowed Values: ABOVE_HOTBAR, ABOVE_XP, ABOVE_STATUS, LEFT_EDGE, RIGHT_EDGE
-            anchor = "RIGHT_EDGE"
-            #Bar orientation: true = horizontal, false = vertical
-            horizontal = false
             #Preferred slots per hotbar bar (clamped to the server's maxSlots)
-            # Default: 9
-            # Range: 1 ~ 18
+            #Range: 1 ~ 18
             slotsPerBar = 9
             #Built-in hotbars in the cycle set (clamped to the server's maxBars; mod-registered bars are always included)
-            # Default: 3
-            # Range: 1 ~ 10
+            #Range: 1 ~ 10
             hotbarCount = 3
             #Mouse-wheel bar cycling skips bars with no assigned abilities (direct selection always lands where pressed)
             skipEmptyBars = true
             #Show the bar's name briefly after switching hotbars
             switchToast = true
+            #Bar orientation: true = horizontal, false = vertical
+            horizontal = false
             #Bar opacity (0.0 to 1.0)
-            # Default: 1.0
-            # Range: 0.0 ~ 1.0
+            #Range: 0.0 ~ 1.0
             opacity = 1.0
             #Show cooldown progress on slots
             showCooldowns = true
             #Horizontal offset (pixels) from the bar's anchor
-            # Default: 0
-            # Range: -500 ~ 500
+            #Range: -500 ~ 500
             offsetX = 0
             #Vertical offset (pixels) from the bar's anchor
-            # Default: 0
-            # Range: -500 ~ 500
+            #Range: -500 ~ 500
             offsetY = 0
             #Bar render scale (0.5 to 2.0)
-            # Default: 1.0
-            # Range: 0.5 ~ 2.0
+            #Range: 0.5 ~ 2.0
             scale = 1.0
             #Draw ability icons in assigned slots
             showIcons = true
+            #Bar anchor: aboveHotbar, aboveXp, aboveStatus, leftEdge or rightEdge (valid with either orientation)
+            #Allowed Values: ABOVE_HOTBAR, ABOVE_XP, ABOVE_STATUS, LEFT_EDGE, RIGHT_EDGE
+            anchor = "RIGHT_EDGE"
             #aboveStatus height: DYNAMIC tracks the player's hearts, armor and oxygen; FIXED uses the vanilla baseline (only read when display.anchor = aboveStatus)
             #Allowed Values: FIXED, DYNAMIC
             statusAnchorMode = "DYNAMIC"
             #Milliseconds the bar's name stays on screen after a switch
-            # Default: 2500
-            # Range: 0 ~ 10000
+            #Range: 0 ~ 10000
             switchToastDurationMs = 2500
             #Pixels above the bar the switch toast sits
-            # Default: 12
-            # Range: 0 ~ 48
+            #Range: 0 ~ 48
             switchToastOffsetY = 12
             [menu]
             #Last menu tab chosen in the ability menu (empty = the All tab)
             lastTab = ""
             #Last subcategory filter chosen in the ability menu (empty = no filter)
             lastSubCategory = ""
+            #Description pane lines scrolled per wheel notch
+            #Range: 1 ~ 64
+            descriptionScrollLines = 16
+            #Allow dragging an ability row onto a slot cell to assign it
+            dragToAssign = true
             #The ability menu's style id (empty = the built-in style)
             style = ""
             #Per-bar hotbar styles as barId=styleId pairs separated by ';' (empty = vanilla default)
             barStyles = ""
-            #Description pane lines scrolled per wheel notch
-            # Default: 16
-            # Range: 1 ~ 64
-            descriptionScrollLines = 16
-            #Allow dragging an ability row onto a slot cell to assign it
-            dragToAssign = true
             #Ability list rows scrolled per wheel notch
-            # Default: 1
-            # Range: 1 ~ 8
+            #Range: 1 ~ 8
             listScrollRows = 1
             #Whether opening the ability menu pauses the game (singleplayer)
             pauseGame = false
             #Detail pane width as a percent of the screen width
-            # Default: 33
-            # Range: 25 ~ 60
+            #Range: 25 ~ 60
             detailPaneWidthPercent = 33
             #Alpha (0-255) of the selected row and cell highlight
-            # Default: 88
-            # Range: 0 ~ 255
+            #Range: 0 ~ 255
             selectionAlpha = 88
             #Alpha (0-255) of the hovered row and cell highlight
-            # Default: 55
-            # Range: 0 ~ 255
+            #Range: 0 ~ 255
             hoverAlpha = 55
             #Pixels a row must move before a press becomes a drag-to-assign
-            # Default: 6
-            # Range: 1 ~ 32
+            #Range: 1 ~ 32
             dragThresholdPx = 6
             #Pixels of description-pane drag per scrolled line
-            # Default: 4
-            # Range: 1 ~ 20
+            #Range: 1 ~ 20
             detailDragPixelsPerLine = 4
             #Ability list row height in pixels
-            # Default: 36
-            # Range: 24 ~ 64
+            #Range: 24 ~ 64
             rowHeight = 36
             #Slot cell height in pixels (30 minimum - the three-line cell needs it)
-            # Default: 32
-            # Range: 30 ~ 48
+            #Range: 30 ~ 48
             slotCellHeight = 32
             """;
 
@@ -161,7 +145,7 @@ class ClientConfigRoundTripTest {
     @Test
     void aWellFormedFileIsConsideredCorrect() {
         // acceptConfig() skips correct()+save() only when this holds; false here
-        // means NeoForge rewrites our file on every load and every watcher reload.
+        // means the loader rewrites our file on every load and every watcher reload.
         assertTrue(HotbarClientConfig.SPEC.isCorrect(parse(REAL_FILE)),
                 "the live client file must be considered correct");
     }

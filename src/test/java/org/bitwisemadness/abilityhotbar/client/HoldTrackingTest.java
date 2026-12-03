@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 class HoldTrackingTest {
 
     private static final ResourceLocation FIREBALL =
-            ResourceLocation.fromNamespaceAndPath("tensura", "fireball");
+            new ResourceLocation("tensura", "fireball");
     private static final HeldActivation FIRST =
             new HeldActivation(FIREBALL, ActivationSource.DIRECT_SLOT, 3, null);
     private static final HeldActivation SECOND =

@@ -3,7 +3,7 @@ package org.bitwisemadness.abilityhotbar.compat;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.common.NeoForge;
+import net.minecraftforge.common.MinecraftForge;
 import org.bitwisemadness.abilitycore.api.MasteryDeclarations;
 import org.bitwisemadness.abilitycore.sync.MasteryQueryAnsweredEvent;
 import org.bitwisemadness.abilitycore.sync.MasteryQueryRequest;
@@ -55,7 +55,7 @@ public final class CoreMasteryCompat {
 
     /** Subscribes the snapshot receiver (call behind the isLoaded guard). */
     public static void register() {
-        NeoForge.EVENT_BUS.addListener(CoreMasteryCompat::onAnswered);
+        MinecraftForge.EVENT_BUS.addListener(CoreMasteryCompat::onAnswered);
     }
 
     /** Whether a snapshot has arrived (the rows' badge/bar gate). */

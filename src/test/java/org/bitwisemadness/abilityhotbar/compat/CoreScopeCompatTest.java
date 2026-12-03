@@ -21,11 +21,11 @@ import org.junit.jupiter.api.Test;
 class CoreScopeCompatTest {
 
     private static final ResourceLocation PRESS =
-            ResourceLocation.fromNamespaceAndPath("pseudocore_curios", "press");
+            new ResourceLocation("pseudocore_curios", "press");
     private static final ResourceLocation OTHER_VERB =
-            ResourceLocation.fromNamespaceAndPath("pseudocore_curios", "other");
+            new ResourceLocation("pseudocore_curios", "other");
     private static final ResourceLocation CURIOS =
-            ResourceLocation.fromNamespaceAndPath("pseudocore", "curios");
+            new ResourceLocation("pseudocore", "curios");
 
     @BeforeEach
     @AfterEach

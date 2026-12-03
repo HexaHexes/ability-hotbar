@@ -2,11 +2,9 @@ package org.bitwisemadness.abilityhotbar.state;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.netty.buffer.ByteBuf;
 import java.util.Arrays;
 import java.util.List;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
@@ -39,12 +37,27 @@ public record Bar(ResourceLocation id, SlotAssignment[] assignments, int selecte
     ).apply(instance, Bar::fromParts));
 
     /** Network codec for one bar inside the snapshot (ADR-003). */
-    public static final StreamCodec<ByteBuf, Bar> STREAM_CODEC = StreamCodec.composite(
-            ResourceLocation.STREAM_CODEC, Bar::id,
-            SlotAssignment.STREAM_CODEC.apply(ByteBufCodecs.list()), Bar::toList,
-            ByteBufCodecs.VAR_INT, Bar::selectedSlot,
-            Bar::fromParts
-    );
+    /** Writes the bar: id, slot row (varint count), selected slot. */
+    public static void encode(FriendlyByteBuf buf, Bar bar) {
+        buf.writeResourceLocation(bar.id);
+        SlotAssignment[] row = bar.assignments();
+        buf.writeVarInt(row.length);
+        for (SlotAssignment assignment : row) {
+            SlotAssignment.encode(buf, assignment);
+        }
+        buf.writeVarInt(bar.selectedSlot);
+    }
+
+    /** Reads what {@link #encode} wrote. */
+    public static Bar decode(FriendlyByteBuf buf) {
+        ResourceLocation id = buf.readResourceLocation();
+        int count = buf.readVarInt();
+        SlotAssignment[] row = new SlotAssignment[count];
+        for (int i = 0; i < count; i++) {
+            row[i] = SlotAssignment.decode(buf);
+        }
+        return Bar.fromParts(id, Arrays.asList(row), buf.readVarInt());
+    }
 
     /** Codec adapter: List -> array. */
     private static List<SlotAssignment> toList(Bar bar) {

@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
 class CoreActivationCompatTest {
 
     private static final ResourceLocation FIREBALL =
-            ResourceLocation.fromNamespaceAndPath("tensura", "fireball");
+            new ResourceLocation("tensura", "fireball");
     private static final UUID AIMED = UUID.fromString("069c2a2d-6f5a-4a4b-8f42-5f4e5a5b6c7d");
 
     @Test
@@ -72,10 +72,10 @@ class CoreActivationCompatTest {
     void hintedPayloadSurvivesTheWireCodec() {
         var original = CoreActivationCompat.payload(
                 FIREBALL, ActivationSource.DIRECT_SLOT, 3, 12345L, AIMED, null);
-        var buf = io.netty.buffer.Unpooled.buffer();
+        var buf = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
         try {
-            ActivateAbilityPayload.STREAM_CODEC.encode(buf, original);
-            assertEquals(original, ActivateAbilityPayload.STREAM_CODEC.decode(buf));
+            original.encode(buf);
+            assertEquals(original, ActivateAbilityPayload.decode(buf));
         } finally {
             buf.release();
         }
@@ -129,11 +129,11 @@ class CoreActivationCompatTest {
     void releasePayloadSurvivesTheWireCodec() {
         var original = CoreActivationCompat.releasePayload(
                 FIREBALL, ActivationSource.DIRECT_SLOT, 3, 12345L, "burst");
-        var buf = io.netty.buffer.Unpooled.buffer();
+        var buf = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
         try {
-            var codec = org.bitwisemadness.abilitycore.sync.ReleaseAbilityPayload.STREAM_CODEC;
-            codec.encode(buf, original);
-            assertEquals(original, codec.decode(buf));
+
+            original.encode(buf);
+            assertEquals(original, org.bitwisemadness.abilitycore.sync.ReleaseAbilityPayload.decode(buf));
         } finally {
             buf.release();
         }

@@ -36,13 +36,13 @@ class MenuTabsTest {
     }
 
     private static final ResourceLocation TAB =
-            ResourceLocation.fromNamespaceAndPath("tensura", "skills");
+            new ResourceLocation("tensura", "skills");
     private static final ResourceLocation OTHER_TAB =
-            ResourceLocation.fromNamespaceAndPath("tensura", "magic");
+            new ResourceLocation("tensura", "magic");
     private static final ResourceLocation ABILITY =
-            ResourceLocation.fromNamespaceAndPath("tensura", "fireball");
+            new ResourceLocation("tensura", "fireball");
     private static final ResourceLocation OTHER_ABILITY =
-            ResourceLocation.fromNamespaceAndPath("tensura", "heal");
+            new ResourceLocation("tensura", "heal");
 
     private static final BiPredicate<ResourceLocation, AbilityDefinition> ALL =
             (id, definition) -> true;
@@ -57,7 +57,7 @@ class MenuTabsTest {
 
     private static AbilityDefinition def() {
         return new AbilityDefinition("tensura.skill.x", null,
-                ResourceLocation.fromNamespaceAndPath("tensura", "skill"),
+                new ResourceLocation("tensura", "skill"),
                 ActivationType.INSTANT, java.util.List.of(), ConsumptionStrategies.ALL,
                 AmountResolvers.STATIC, java.util.Set.of(), java.util.Map.of());
     }
@@ -80,7 +80,7 @@ class MenuTabsTest {
     void anIconAndAnItemStackMayRideTogether() {
         // both identifier kinds register fine on their own ...
         MenuTabs.register(TAB, "tensura.tab.skills",
-                ResourceLocation.fromNamespaceAndPath("tensura", "gui/tab"), ALL);
+                new ResourceLocation("tensura", "gui/tab"), ALL);
         MenuTabs.register(OTHER_TAB, "tensura.tab.magic", new ItemStack(Items.BOOK), ALL);
         assertTrue(MenuTabs.get(TAB).orElseThrow().hasIcon());
         assertTrue(MenuTabs.get(OTHER_TAB).orElseThrow().hasIcon());
@@ -88,7 +88,7 @@ class MenuTabsTest {
         // preference, the sprite the fallback for stacks whose model
         // renders nothing in any vanilla GUI context (skill books' book).
         MenuTabs.remove(TAB);
-        ResourceLocation sprite = ResourceLocation.fromNamespaceAndPath("tensura", "gui/tab");
+        ResourceLocation sprite = new ResourceLocation("tensura", "gui/tab");
         MenuTabs.register(TAB, "tensura.tab.skills", sprite, new ItemStack(Items.BOOK), ALL);
         MenuTabs.MenuTab both = MenuTabs.get(TAB).orElseThrow();
         assertEquals(sprite, both.iconId());
@@ -116,7 +116,7 @@ class MenuTabsTest {
 
     @Test
     void identifiersRoundTripAndStacksAreCopies() {
-        ResourceLocation sprite = ResourceLocation.fromNamespaceAndPath("tensura", "gui/tab");
+        ResourceLocation sprite = new ResourceLocation("tensura", "gui/tab");
         MenuTabs.register(TAB, "tensura.tab.skills", sprite, ALL);
         MenuTabs.MenuTab spriteTab = MenuTabs.get(TAB).orElseThrow();
         assertEquals(sprite, spriteTab.iconId());
@@ -163,7 +163,7 @@ class MenuTabsTest {
         // Path without .png resolves to the suffixed file (the bar's own
         // texture convention) and draws with blit - like hotbar icons.
         var texture = MenuTabs.resolvedIconTexture(
-                ResourceLocation.fromNamespaceAndPath("tensura",
+                new ResourceLocation("tensura",
                         "textures/gui/skill/skill_tab_icon"),
                 rl -> rl.getPath().endsWith(".png"));
         assertTrue(texture.isPresent(), "an existing texture file resolves");
@@ -173,13 +173,13 @@ class MenuTabsTest {
 
         // an explicit .png passes through unchanged
         assertEquals("textures/x.png", MenuTabs.resolvedIconTexture(
-                        ResourceLocation.fromNamespaceAndPath("tensura", "textures/x.png"),
+                        new ResourceLocation("tensura", "textures/x.png"),
                         rl -> true).orElseThrow().drawWith().getPath(),
                 "an explicit suffix is kept");
 
         // a bare name resolves against the sprite folder, draws as sprite
         var sprite = MenuTabs.resolvedIconTexture(
-                ResourceLocation.fromNamespaceAndPath("hotbar", "spark"),
+                new ResourceLocation("hotbar", "spark"),
                 rl -> rl.getPath().equals("textures/gui/sprites/spark.png"));
         assertTrue(sprite.isPresent(), "an existing sprite resolves");
         assertTrue(sprite.get().sprite(), "bare name form draws with blitSprite");
@@ -189,11 +189,11 @@ class MenuTabsTest {
     @Test
     void unresolvableIconsResolveToNothing() {
         assertFalse(MenuTabs.resolvedIconTexture(
-                        ResourceLocation.fromNamespaceAndPath("tensura", "textures/missing.png"),
+                        new ResourceLocation("tensura", "textures/missing.png"),
                         rl -> false).isPresent(),
                 "a missing texture resolves to nothing (text-only tab)");
         assertFalse(MenuTabs.resolvedIconTexture(
-                        ResourceLocation.fromNamespaceAndPath("hotbar", "absent_sprite"),
+                        new ResourceLocation("hotbar", "absent_sprite"),
                         rl -> false).isPresent(),
                 "a missing sprite resolves to nothing (text-only tab)");
         assertFalse(MenuTabs.resolvedIconTexture(null, rl -> true).isPresent(),
@@ -225,14 +225,14 @@ class MenuTabsTest {
     void categoryTabsRegisterFromOneDeclaration() {
         // owner's generalisation brief: the tensura/iss family shape -
         // category equality is membership, the strip order rides along
-        ResourceLocation skill = ResourceLocation.fromNamespaceAndPath("tensura", "skill");
+        ResourceLocation skill = new ResourceLocation("tensura", "skill");
         MenuTabs.registerCategoryTabs(List.of(
                 new MenuTabs.CategoryTab(TAB, "tensura.tab.skills", null, null, skill,
                         List.of("type:extra", "type:common"), null)));
         MenuTabs.MenuTab tab = MenuTabs.get(TAB).orElseThrow();
         assertTrue(tab.accepts().test(ABILITY, def()), "category equality is membership");
         AbilityDefinition other = new AbilityDefinition("tensura.skill.y", null,
-                ResourceLocation.fromNamespaceAndPath("tensura", "magic"),
+                new ResourceLocation("tensura", "magic"),
                 ActivationType.INSTANT, java.util.List.of(), ConsumptionStrategies.ALL,
                 AmountResolvers.STATIC, java.util.Set.of(), java.util.Map.of());
         assertFalse(tab.accepts().test(OTHER_ABILITY, other),
@@ -249,7 +249,7 @@ class MenuTabsTest {
     void chipIconsRideBothFormsLikeTheTabs() {
         // owner: icons for the subcategory tabs, exactly the tab strip's
         // contract - both forms, last declaration wins, loud on nothing
-        ResourceLocation sprite = ResourceLocation.fromNamespaceAndPath("hotbar", "spark");
+        ResourceLocation sprite = new ResourceLocation("hotbar", "spark");
         MenuTabs.subCategoryIcon("type:common", sprite, null);
         MenuTabs.ChipIcon spriteIcon = MenuTabs.subCategoryIcon("type:common").orElseThrow();
         assertEquals(sprite, spriteIcon.iconId(), "the sprite form rides");

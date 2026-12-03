@@ -1,12 +1,10 @@
 package org.bitwisemadness.abilityhotbar.network;
 
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import java.util.function.Supplier;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
-import org.bitwisemadness.abilityhotbar.AbilityHotbar;
+import net.minecraftforge.network.NetworkEvent;
 import org.bitwisemadness.abilityhotbar.config.HotbarServerConfig;
 import org.bitwisemadness.abilityhotbar.state.BarState;
 import org.bitwisemadness.abilityhotbar.state.BarStateAttachments;
@@ -30,32 +28,31 @@ import org.bitwisemadness.abilityhotbar.state.BarSwitching;
  *
  * @param barId the requested bar's id
  */
-public record SwitchBarPayload(ResourceLocation barId) implements CustomPacketPayload {
+public record SwitchBarPayload(ResourceLocation barId) {
 
-    public static final Type<SwitchBarPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AbilityHotbar.MOD_ID, "switch_bar"));
+    /** Writes the wire form: record order, field for field. */
+    public void encode(FriendlyByteBuf buf) {
+        buf.writeResourceLocation(barId);
+    }
 
-    public static final StreamCodec<ByteBuf, SwitchBarPayload> STREAM_CODEC =
-            ResourceLocation.STREAM_CODEC.map(SwitchBarPayload::new, SwitchBarPayload::barId);
-
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    /** Reads what {@link #encode} wrote. */
+    public static SwitchBarPayload decode(FriendlyByteBuf buf) {
+        return new SwitchBarPayload(buf.readResourceLocation());
     }
 
     /**
-     * Server handler: validate, persist on accept, and always echo so an
-     * optimistically-applied client view converges on the server's answer.
+     * Handler (server thread via consumerMainThread).
      */
-    public static void handle(SwitchBarPayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer player) {
-                BarState current = player.getData(BarStateAttachments.BAR_STATE);
+    public static void handle(SwitchBarPayload payload,
+            Supplier<NetworkEvent.Context> context) {
+        ServerPlayer player = context.get().getSender();
+        if (player == null) {
+            return; // serverbound receipt with no sender: nothing to resolve
+        }
+BarState current = BarStateAttachments.data(player);
                 BarSwitching.switchTo(current, payload.barId(), HotbarServerConfig.MAX_HOTBAR_COUNT.get())
                         .ifPresentOrElse(
                                 next -> BarStateSync.acceptSwitch(player, next),
                                 () -> BarStateSync.sendSnapshot(player));
-            }
-        });
     }
 }

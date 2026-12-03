@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 class BarSelectionTest {
 
     private static final ResourceLocation FIREBALL =
-            ResourceLocation.fromNamespaceAndPath("tensura", "fireball");
+            new ResourceLocation("tensura", "fireball");
 
     @Test
     void validSelectUpdatesSelectedSlot() {
@@ -74,7 +74,7 @@ class BarSelectionTest {
         // A non-assignable bar active with no stored state: every request is
         // rejected rather than selecting on some other bar's slots.
         BarState state = BarState.empty(3)
-                .withActiveBar(ResourceLocation.fromNamespaceAndPath("pseudocore", "curios"));
+                .withActiveBar(new ResourceLocation("pseudocore", "curios"));
 
         assertTrue(BarSelection.select(state, 0).isEmpty());
         assertTrue(BarSelection.select(state, 2).isEmpty());

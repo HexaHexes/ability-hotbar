@@ -1,6 +1,6 @@
 package org.bitwisemadness.abilityhotbar.config;
 
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec;
 
 /**
  * Server-authoritative configuration (REQ-CFG-01/02).
@@ -11,14 +11,14 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  */
 public final class HotbarServerConfig {
 
-    private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
+    private static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
 
     /**
      * The maximum number of slots any hotbar may have. The client's
      * {@code slotsPerBar} preference is clamped to this value. This is the
      * non-bypassable safety constraint (layer 1 in the precedence model).
      */
-    public static final ModConfigSpec.IntValue MAX_HOTBAR_SLOTS =
+    public static final ForgeConfigSpec.IntValue MAX_HOTBAR_SLOTS =
             BUILDER.comment("Maximum slots per hotbar bar (server ceiling - clients cannot exceed this)")
                     .defineInRange("hotbar.maxSlots", 10, 1, 18);
 
@@ -31,7 +31,7 @@ public final class HotbarServerConfig {
      * hotbar#102). The client preference defaults lower (3); this ceiling
      * defaults to the configured maximum of 10 (ADR-011).
      */
-    public static final ModConfigSpec.IntValue MAX_HOTBAR_COUNT =
+    public static final ForgeConfigSpec.IntValue MAX_HOTBAR_COUNT =
             BUILDER.comment("Maximum built-in hotbars in the cycle set (server ceiling; "
                             + "mod-registered bars always ride along and are never clipped)")
                     .defineInRange("hotbar.maxBars", 10, 1, 10);
@@ -41,12 +41,12 @@ public final class HotbarServerConfig {
      * longer name is refused at the payload boundary (server policy,
      * synced - clients cannot widen it).
      */
-    public static final ModConfigSpec.IntValue MAX_PRESET_NAME_LENGTH =
+    public static final ForgeConfigSpec.IntValue MAX_PRESET_NAME_LENGTH =
             BUILDER.comment("Maximum characters in a saved loadout preset's name "
                             + "(longer names are refused)")
                     .defineInRange("hotbar.maxPresetNameLength", 32, 8, 64);
 
-    public static final ModConfigSpec SPEC = BUILDER.build();
+    public static final ForgeConfigSpec SPEC = BUILDER.build();
 
     private HotbarServerConfig() {
     }

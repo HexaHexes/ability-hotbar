@@ -25,11 +25,11 @@ import org.junit.jupiter.api.Test;
 class LoadoutPresetsTest {
 
     private static final ResourceLocation FIREBALL =
-            ResourceLocation.fromNamespaceAndPath("tensura", "fireball");
+            new ResourceLocation("tensura", "fireball");
     private static final ResourceLocation HEAL =
-            ResourceLocation.fromNamespaceAndPath("tensura", "heal");
+            new ResourceLocation("tensura", "heal");
     private static final ResourceLocation UNKNOWN_INERT =
-            ResourceLocation.fromNamespaceAndPath("vanished", "old_art");
+            new ResourceLocation("vanished", "old_art");
     private static final ResourceLocation BAR = HotbarRegistry.builtinBarId(0);
     private static final ResourceLocation OTHER_BAR = HotbarRegistry.builtinBarId(1);
 
@@ -130,7 +130,7 @@ class LoadoutPresetsTest {
         // Unstored target bar: kept state + one explanatory note.
         BarState orphanOwned = BarState.empty(3, 1).withPresets(new LoadoutPreset[]{
                 new LoadoutPreset("elsewhere",
-                        ResourceLocation.fromNamespaceAndPath("nobody", "bar"),
+                        new ResourceLocation("nobody", "bar"),
                         new SlotAssignment[]{SlotAssignment.empty()})});
         LoadoutPresets.RecallResult unstored = LoadoutPresets.recall(orphanOwned, "elsewhere");
         assertNotNull(unstored);
@@ -138,7 +138,7 @@ class LoadoutPresetsTest {
         assertFalse(unstored.notes().get(0).isEmpty());
 
         // A bar that lost assignability: kept state + one explanatory note.
-        ResourceLocation closedBar = ResourceLocation.fromNamespaceAndPath("closed", "bar");
+        ResourceLocation closedBar = new ResourceLocation("closed", "bar");
         HotbarRegistry.register(closedBar, "closed.bar", false);
         BarState closedOwned = new BarState(
                 new Bar[]{Bar.empty(closedBar, 3), Bar.empty(HotbarRegistry.builtinBarId(0), 3)},

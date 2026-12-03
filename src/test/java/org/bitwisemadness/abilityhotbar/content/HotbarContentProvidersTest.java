@@ -21,9 +21,9 @@ import org.junit.jupiter.api.Test;
 class HotbarContentProvidersTest {
 
     private static final ResourceLocation CURIOS =
-            ResourceLocation.fromNamespaceAndPath("pseudocore", "curios");
+            new ResourceLocation("pseudocore", "curios");
     private static final ResourceLocation EXTRA =
-            ResourceLocation.fromNamespaceAndPath("otherpack", "extra");
+            new ResourceLocation("otherpack", "extra");
     private static final ResourceLocation BUILTIN = HotbarRegistry.builtinBarId(0);
 
     @BeforeEach

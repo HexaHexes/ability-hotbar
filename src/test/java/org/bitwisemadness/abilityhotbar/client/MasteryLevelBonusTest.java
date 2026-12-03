@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 class MasteryLevelBonusTest {
 
     private static final ResourceLocation ABILITY =
-            ResourceLocation.fromNamespaceAndPath("tensura", "fireball");
+            new ResourceLocation("tensura", "fireball");
 
     @AfterEach
     void isolate() {

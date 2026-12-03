@@ -2,9 +2,7 @@ package org.bitwisemadness.abilityhotbar.state;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
@@ -49,24 +47,26 @@ public record SlotAssignment(@Nullable ResourceLocation abilityId, @Nullable Str
                     })
             ).apply(instance, (id, mode) -> id.isBlank()
                     ? empty()
-                    : new SlotAssignment(ResourceLocation.parse(id), mode)));
+                    : new SlotAssignment(new ResourceLocation(id), mode)));
 
-    /** Network codec: presence flag, the id when assigned, then the mode. */
-    public static final StreamCodec<ByteBuf, SlotAssignment> STREAM_CODEC = StreamCodec.of(
-            (buf, assignment) -> {
-                ResourceLocation id = assignment.abilityId();
-                buf.writeBoolean(id != null);
-                if (id != null) {
-                    ResourceLocation.STREAM_CODEC.encode(buf, id);
-                    String mode = assignment.mode();
-                    ByteBufCodecs.STRING_UTF8.encode(buf, mode != null ? mode : "");
-                }
-            },
-            buf -> buf.readBoolean()
-                    ? new SlotAssignment(ResourceLocation.STREAM_CODEC.decode(buf),
-                            nullableMode(ByteBufCodecs.STRING_UTF8.decode(buf)))
-                    : empty()
-    );
+    /** Writes the optional assignment: a presence flag, then id + mode. */
+    public static void encode(FriendlyByteBuf buf, SlotAssignment assignment) {
+        ResourceLocation id = assignment.abilityId();
+        buf.writeBoolean(id != null);
+        if (id != null) {
+            buf.writeResourceLocation(id);
+            String mode = assignment.mode();
+            buf.writeUtf(mode != null ? mode : "");
+        }
+    }
+
+    /** Reads what {@link #encode} wrote; an absent flag yields {@link #empty}. */
+    public static SlotAssignment decode(FriendlyByteBuf buf) {
+        return buf.readBoolean()
+                ? new SlotAssignment(buf.readResourceLocation(),
+                        nullableMode(buf.readUtf()))
+                : empty();
+    }
 
     private static @Nullable String nullableMode(String raw) {
         return raw == null || raw.isBlank() ? null : raw;

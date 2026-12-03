@@ -27,7 +27,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.bitwisemadness.abilitycore.api.AbilityDefinition;
 import org.bitwisemadness.abilitycore.api.AbilityModes;
 import org.bitwisemadness.abilitycore.api.AbilityPresentation;
@@ -52,6 +51,7 @@ import org.bitwisemadness.abilityhotbar.content.HotbarContentProvider;
 import org.bitwisemadness.abilityhotbar.content.HotbarContentProviders;
 import org.bitwisemadness.abilityhotbar.network.AssignAbilityPayload;
 import org.bitwisemadness.abilityhotbar.network.CycleModePayload;
+import org.bitwisemadness.abilityhotbar.network.HotbarNetwork;
 import org.bitwisemadness.abilityhotbar.network.ReorderSlotsPayload;
 import org.bitwisemadness.abilityhotbar.registry.HotbarRegistry;
 import org.bitwisemadness.abilityhotbar.registry.HotbarStyle;
@@ -156,7 +156,7 @@ public final class AbilityMenuScreen extends Screen {
     private static final int SLOT_GAP = 2;
     /** The vanilla hotbar selection sprite - empty-slot/drop indicator. */
     private static final ResourceLocation VANILLA_SELECTION =
-            ResourceLocation.fromNamespaceAndPath("minecraft", "hud/hotbar_selection");
+            new ResourceLocation("minecraft", "hud/hotbar_selection");
     /** The prev/next bar buttons beside the strip (issue #157): 14px cells. */
     private static final int BAR_NAV_SIZE = 14;
     private static final int BAR_NAV_GAP = 2;
@@ -314,9 +314,8 @@ public final class AbilityMenuScreen extends Screen {
      * hairline frame, header band and ticks - and the search pill that sits
      * under the borderless search widget.
      */
-    @Override
-    public void renderBackground(GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
-        super.renderBackground(gui, mouseX, mouseY, partialTick);
+    public void renderBackground(GuiGraphics gui) {
+        super.renderBackground(gui);
         MenuStyle style = style();
         MenuChrome.backdrop(gui, this.width, this.height, style);
         MenuChrome.glass(gui, SEARCH_X - 2, FILTER_Y, SEARCH_WIDTH + 4, filterPillHeight(),
@@ -722,7 +721,7 @@ public final class AbilityMenuScreen extends Screen {
             if (stackRenders) {
                 gui.renderItem(stack, 0, 0);
             } else if (texture.sprite()) {
-                gui.blitSprite(texture.drawWith(), 0, 0, 16, 16);
+                var tex = texture.drawWith(); gui.blit(tex, 0, 0, 0, 0, 16, 16, 16, 16);
             } else {
                 blitIconTexture(gui, texture.drawWith());
             }
@@ -840,7 +839,7 @@ public final class AbilityMenuScreen extends Screen {
         if (styleId == null) {
             return Component.translatable("ability_hotbar.menu.style_default");
         }
-        return HotbarStyles.get(ResourceLocation.parse(styleId))
+        return HotbarStyles.get(new ResourceLocation(styleId))
                 .map(style -> Component.translatable(style.displayNameKey()))
                 .orElseGet(() -> Component.translatable("ability_hotbar.menu.style_default"));
     }
@@ -891,7 +890,7 @@ public final class AbilityMenuScreen extends Screen {
         String configured = HotbarClientConfig.MENU_STYLE.get();
         if (configured != null && !configured.isEmpty()) {
             try {
-                var entry = MenuStyles.get(ResourceLocation.parse(configured));
+                var entry = MenuStyles.get(new ResourceLocation(configured));
                 if (entry.isPresent()) {
                     return Component.translatable(entry.get().displayNameKey());
                 }
@@ -2396,7 +2395,7 @@ public final class AbilityMenuScreen extends Screen {
                     if (inside(mouseX, mouseY, modeRect[0],
                             modeRect[1], modeRect[2], modeRect[3])) {
                         CycleModePayload.request(ClientBarState.get(), target.id(), modeSlot)
-                                .ifPresent(PacketDistributor::sendToServer);
+                                .ifPresent(p -> HotbarNetwork.CHANNEL.sendToServer(p));
                         return true;
                     }
                 }
@@ -2430,8 +2429,10 @@ public final class AbilityMenuScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (super.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollDelta) {
+        double scrollX = 0; // forge 1.20.1 has no horizontal scroll delta
+        double scrollY = scrollDelta;
+        if (super.mouseScrolled(mouseX, mouseY, scrollDelta)) {
             return true;
         }
         // the subcategory strip owns the wheel while the pointer is on it
@@ -2609,7 +2610,7 @@ public final class AbilityMenuScreen extends Screen {
         int slot = slotCellAt(mouseX, mouseY, visibleSlotCount(target),
                 this.width, clusterWidth(), this.height);
         if (slot >= 0) {
-            PacketDistributor.sendToServer(
+            HotbarNetwork.CHANNEL.sendToServer(
                     new AssignAbilityPayload(slot, id.toString(), selectedBar));
         }
     }
@@ -2629,7 +2630,7 @@ public final class AbilityMenuScreen extends Screen {
         int to = slotCellAt(mouseX, mouseY, visibleSlotCount(target),
                 this.width, clusterWidth(), this.height);
         if (to >= 0 && to != from) {
-            PacketDistributor.sendToServer(
+            HotbarNetwork.CHANNEL.sendToServer(
                     new ReorderSlotsPayload(selectedBar, from, to));
         }
     }
@@ -2671,7 +2672,7 @@ public final class AbilityMenuScreen extends Screen {
         if (selectedBar == null) {
             return;
         }
-        PacketDistributor.sendToServer(
+        HotbarNetwork.CHANNEL.sendToServer(
                 new AssignAbilityPayload(selectedSlot, abilityId, selectedBar));
     }
 
@@ -2996,7 +2997,7 @@ public final class AbilityMenuScreen extends Screen {
             return null;
         }
         try {
-            return ResourceLocation.parse(raw.trim());
+            return new ResourceLocation(raw.trim());
         } catch (RuntimeException malformed) {
             return null; // a corrupt pref must not stop the menu from opening
         }

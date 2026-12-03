@@ -20,13 +20,13 @@ import org.junit.jupiter.api.Test;
 class BarAssignmentsTest {
 
     private static final ResourceLocation FIREBALL =
-            ResourceLocation.fromNamespaceAndPath("tensura", "fireball");
+            new ResourceLocation("tensura", "fireball");
     private static final ResourceLocation PRESS =
-            ResourceLocation.fromNamespaceAndPath("pseudocore_curios", "press");
+            new ResourceLocation("pseudocore_curios", "press");
     private static final ResourceLocation CURIOS =
-            ResourceLocation.fromNamespaceAndPath("pseudocore", "curios");
+            new ResourceLocation("pseudocore", "curios");
     private static final ResourceLocation EXTRA =
-            ResourceLocation.fromNamespaceAndPath("otherpack", "extra");
+            new ResourceLocation("otherpack", "extra");
 
     @BeforeEach
     @AfterEach
@@ -76,7 +76,7 @@ class BarAssignmentsTest {
     void assignedIdSurvivesEvenWhenNoProviderResolvesIt() {
         // REQ-HOT-21: the raw id is stored verbatim; inertness is a render concern.
         BarState result = BarAssignments.assign(BarState.empty(2), 0, "unknownpack:ghost").orElseThrow();
-        assertEquals(ResourceLocation.fromNamespaceAndPath("unknownpack", "ghost"),
+        assertEquals(new ResourceLocation("unknownpack", "ghost"),
                 result.assignment(0).abilityId());
         assertTrue(result.assignment(0).isAssigned());
     }
@@ -133,7 +133,7 @@ class BarAssignmentsTest {
         assertFalse(BarAssignments.assign(base, EXTRA, 0, "tensura:fireball").isPresent());
         assertFalse(BarAssignments.assign(base, HotbarRegistry.builtinBarId(9), 0, "tensura:fireball").isPresent());
         assertFalse(BarAssignments.assign(base,
-                ResourceLocation.fromNamespaceAndPath("nobody", "bar"), 0, "tensura:fireball").isPresent());
+                new ResourceLocation("nobody", "bar"), 0, "tensura:fireball").isPresent());
         assertTrue(base.bars()[0].assignment(0).isEmpty(), "nothing was written");
     }
 

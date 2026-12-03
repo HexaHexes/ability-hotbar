@@ -22,9 +22,9 @@ import org.junit.jupiter.api.Test;
 class AbilityModeTest {
 
     private static final ResourceLocation CYCLEABLE =
-            ResourceLocation.fromNamespaceAndPath("tensura", "fireball");
+            new ResourceLocation("tensura", "fireball");
     private static final ResourceLocation NO_ADAPTER =
-            ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "spark");
+            new ResourceLocation("irons_spellbooks", "spark");
 
     @AfterEach
     void tearDown() {
