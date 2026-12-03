@@ -2,7 +2,6 @@ package org.bitwisemadness.abilityhotbar.client;
 
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
-import net.minecraftforge.network.PacketDistributor;
 import org.bitwisemadness.abilityhotbar.network.CycleModePayload;
 import org.bitwisemadness.abilityhotbar.network.HotbarNetwork;
 import org.bitwisemadness.abilityhotbar.state.BarState;

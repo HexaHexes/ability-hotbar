@@ -91,11 +91,9 @@ public final class AbilityBarLayer  {
 
     @SubscribeEvent
     public static void onRegisterLayers(RegisterGuiOverlaysEvent event) {
-        // owner: our bar sits BELOW vanilla's hotbar on the Z axis, so
-        // wherever the two overlap the vanilla hotbar draws over ours.
-        // Forge 1.20.1's overlay lambda is (gui, guiGraphics, partialTick,
-        // width, height) - the layer's own render drops the 1.21
-        // DeltaTracker parameter this GuiGraphics-only body never used.
+// owner: our bar sits BELOW vanilla's hotbar on the Z axis, so
+    // wherever the two overlap the vanilla hotbar draws over ours. Forge 1.20.1's overlay lambda is (gui, guiGraphics, partialTick, width, height) - the lay
+// DeltaTracker parameter this GuiGraphics-only body never used.
         event.registerBelow(VanillaGuiOverlay.HOTBAR.id(), "ability_bar",
                 (gui, guiGraphics, partialTick, width, height) ->
                         new AbilityBarLayer().render(guiGraphics));

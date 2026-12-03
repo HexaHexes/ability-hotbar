@@ -6,7 +6,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.fml.ModContainer;
-import net.minecraftforge.fml.config.ModConfig;
 import org.bitwisemadness.abilityhotbar.config.HotbarClientConfig;
 
 /**

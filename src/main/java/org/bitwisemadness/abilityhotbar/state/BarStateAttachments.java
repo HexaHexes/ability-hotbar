@@ -1,7 +1,6 @@
 package org.bitwisemadness.abilityhotbar.state;
 
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.Supplier;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;

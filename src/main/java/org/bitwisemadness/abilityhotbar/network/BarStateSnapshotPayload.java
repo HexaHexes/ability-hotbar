@@ -2,9 +2,7 @@ package org.bitwisemadness.abilityhotbar.network;
 
 import java.util.function.Supplier;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.network.NetworkEvent;
-import org.bitwisemadness.abilityhotbar.AbilityHotbar;
 import org.bitwisemadness.abilityhotbar.client.ClientBarState;
 import org.bitwisemadness.abilityhotbar.state.BarState;
 

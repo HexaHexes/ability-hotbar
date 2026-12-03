@@ -32,8 +32,6 @@ class BarStatePersistenceTest {
     private static final ResourceLocation HEAL =
             new ResourceLocation("tensura", "heal");
 
-    private final BarStateSerializer serializer = new BarStateSerializer();
-
     /**
      * {@code read()} reconciles against the live static registry (ADR-012), so
      * every test here starts from - and leaves behind - an empty registry:
@@ -75,7 +73,7 @@ class BarStatePersistenceTest {
     void currentVersionCompoundDoesNotLogAnUpgrade() {
         // The upgrade line must fire only on a real version step - a normal
         // relog of current-version data stays quiet (no log spam per login).
-        CompoundTag tag = serializer.write(BarState.empty(3), null);
+        CompoundTag tag = BarStateSerializer.write(BarState.empty(3));
 
         try (LogCapture logs = LogCapture.forLogger(BarStateSerializer.class)) {
             BarStateSerializer.read(tag);
@@ -126,7 +124,7 @@ class BarStatePersistenceTest {
 
     @Test
     void outOfRangeSelectedSlotInNbtIsClampedToZero() {
-        CompoundTag tag = serializer.write(BarState.empty(3), null);
+        CompoundTag tag = BarStateSerializer.write(BarState.empty(3));
         // v2 keeps each bar's keys inside its bar_N compound.
         tag.getCompound("bar_0").putInt("selected_slot", 99);
 
@@ -349,7 +347,7 @@ class BarStatePersistenceTest {
         HotbarRegistry.register(new ResourceLocation("pseudocore", "curios"),
                 "pseudocore.bar.curios", false);
 
-        CompoundTag tag = serializer.write(BarState.empty(3, 2), null);
+        CompoundTag tag = BarStateSerializer.write(BarState.empty(3, 2));
         BarState loaded = BarStateSerializer.read(tag);
 
         assertEquals(3, loaded.bars().length, "assignable registration appended");

@@ -11,7 +11,6 @@ import org.bitwisemadness.abilitycore.api.ModeContract;
 import org.bitwisemadness.abilitycore.config.ConfigDiagnostics;
 import org.bitwisemadness.abilityhotbar.UnlockReconciler;
 import org.bitwisemadness.abilityhotbar.config.HotbarServerConfig;
-import org.bitwisemadness.abilityhotbar.network.HotbarNetwork;
 import org.bitwisemadness.abilityhotbar.state.Bar;
 import org.bitwisemadness.abilityhotbar.state.BarState;
 import org.bitwisemadness.abilityhotbar.state.BarStateAttachments;

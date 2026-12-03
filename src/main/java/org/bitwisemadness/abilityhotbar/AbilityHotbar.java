@@ -29,10 +29,9 @@ public final class AbilityHotbar {
 
     public AbilityHotbar(FMLJavaModLoadingContext context) {
         IEventBus modBus = context.getModEventBus();
-        // SERVER config: authoritative, synced to clients, per-world overridable
-        // CLIENT config: display preferences only, never synced, never policy.
-        // The file names are Forge's defaults (mod_id-server/client.toml) - the
-        // same two files the neoforge line registers explicitly.
+// SERVER config: authoritative, synced to clients, per-world overridable
+    // CLIENT config: display preferences only, never synced, never policy. The file names are Forge's defaults (mod_id-server/client.toml) - the
+// same two files the neoforge line registers explicitly.
         context.registerConfig(ModConfig.Type.SERVER, HotbarServerConfig.SPEC);
         context.registerConfig(ModConfig.Type.CLIENT, HotbarClientConfig.SPEC);
         // Claim the config screen before Configured can, so its editor (which

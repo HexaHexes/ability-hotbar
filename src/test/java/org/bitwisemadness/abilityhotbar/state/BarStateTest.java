@@ -126,7 +126,7 @@ class BarStateTest {
     void newerSchemaVersionLoadsEmptyInsteadOfCrashing() {
         CompoundTag tag = new CompoundTag();
         tag.putInt("schema_version", BarState.CURRENT_SCHEMA_VERSION + 1);
-        BarState restored = new BarStateSerializer().read(null, tag, null);
+        BarState restored = BarStateSerializer.read(tag);
         // falls back to a valid empty state
         assertTrue(restored.assignments().length >= 1);
         assertEquals(0, restored.selectedSlot());

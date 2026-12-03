@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import org.bitwisemadness.abilityhotbar.registry.HotbarRegistry;
 import org.bitwisemadness.abilityhotbar.state.Bar;
@@ -33,10 +33,10 @@ class BarStateStreamCodecTest {
     }
 
     private static BarState roundTrip(BarState state) {
-        ByteBuf buf = Unpooled.buffer();
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         try {
-            BarState.STREAM_CODEC.encode(buf, state);
-            BarState decoded = BarState.STREAM_CODEC.decode(buf);
+            state.encode(buf);
+            BarState decoded = BarState.decode(buf);
             assertFalse(buf.isReadable(), "codec must consume the whole buffer");
             return decoded;
         } finally {
