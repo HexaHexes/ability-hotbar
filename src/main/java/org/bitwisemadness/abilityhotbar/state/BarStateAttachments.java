@@ -48,7 +48,11 @@ public final class BarStateAttachments {
     /** Call from the mod constructor to register the capability and events. */
     public static void register(IEventBus modBus) {
         modBus.addListener(BarStateAttachments::onRegisterCapabilities);
-        MinecraftForge.EVENT_BUS.addListener(BarStateAttachments::onAttachCapabilities);
+        // AttachCapabilitiesEvent is a GenericEvent: the bus refuses addListener
+        // for it (Cannot register a generic event listener), so the entity
+        // class names the type argument here.
+        MinecraftForge.EVENT_BUS.addGenericListener(Entity.class,
+                BarStateAttachments::onAttachCapabilities);
         MinecraftForge.EVENT_BUS.addListener(BarStateAttachments::onPlayerClone);
     }
 
