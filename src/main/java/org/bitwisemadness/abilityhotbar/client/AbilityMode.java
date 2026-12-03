@@ -2,8 +2,9 @@ package org.bitwisemadness.abilityhotbar.client;
 
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraftforge.network.PacketDistributor;
 import org.bitwisemadness.abilityhotbar.network.CycleModePayload;
+import org.bitwisemadness.abilityhotbar.network.HotbarNetwork;
 import org.bitwisemadness.abilityhotbar.state.BarState;
 import org.jetbrains.annotations.Nullable;
 
@@ -53,6 +54,6 @@ public final class AbilityMode {
         if (minecraft.player == null) {
             return;
         }
-        requestFor(ClientBarState.get()).ifPresent(PacketDistributor::sendToServer);
+        requestFor(ClientBarState.get()).ifPresent(p -> HotbarNetwork.CHANNEL.sendToServer(p));
     }
 }

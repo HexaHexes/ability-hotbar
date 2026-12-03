@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
 class CoreActivationCompatTest {
 
     private static final ResourceLocation FIREBALL =
-            ResourceLocation.fromNamespaceAndPath("tensura", "fireball");
+            new ResourceLocation("tensura", "fireball");
     private static final UUID AIMED = UUID.fromString("069c2a2d-6f5a-4a4b-8f42-5f4e5a5b6c7d");
 
     @Test

@@ -30,7 +30,7 @@ import org.junit.jupiter.api.Test;
 class BarNameTest {
 
     private static final ResourceLocation EXTRA =
-            ResourceLocation.fromNamespaceAndPath("otherpack", "extra");
+            new ResourceLocation("otherpack", "extra");
 
     @BeforeEach
     @AfterEach
@@ -78,7 +78,7 @@ class BarNameTest {
                 "an unproven identity shows as a literal, not a translation");
         assertEquals("ability_hotbar:unidentified_2", unidentified.getString());
 
-        Component stranger = BarName.of(ResourceLocation.fromNamespaceAndPath("nobody", "nowhere"));
+        Component stranger = BarName.of(new ResourceLocation("nobody", "nowhere"));
         assertEquals("nobody:nowhere", stranger.getString());
 
         assertEquals("", BarName.of(null).getString(), "null id names nothing");

@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
  * Two-tier config semantics (REQ-CFG-01/02): server defines the ceiling,
  * client picks within it. The clamp is structural: min(client, server).
  *
- * <p>These tests use the math directly (the actual ModConfigSpec values are
+ * <p>These tests use the math directly (the actual ForgeConfigSpec values are
  * loaded by NeoForge at runtime and can't be unit-tested without a game
  * instance — but the clamp logic is pure math and testable here).</p>
  */

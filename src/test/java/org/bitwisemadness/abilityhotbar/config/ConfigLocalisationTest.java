@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec;
 import org.bitwisemadness.abilityhotbar.AbilityHotbar;
 import org.junit.jupiter.api.Test;
 
@@ -58,7 +58,7 @@ class ConfigLocalisationTest {
      *
      * @return every translation key the screen will look up for this file
      */
-    private static List<String> screenKeys(ModConfigSpec spec) {
+    private static List<String> screenKeys(ForgeConfigSpec spec) {
         List<String> keys = new ArrayList<>();
         collectSection(spec.getValues(), keys);
         return keys;

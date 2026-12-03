@@ -1,12 +1,10 @@
 package org.bitwisemadness.abilityhotbar.network;
 
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import java.util.function.Supplier;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraftforge.network.NetworkEvent;
 import org.bitwisemadness.abilityhotbar.AbilityHotbar;
 import org.bitwisemadness.abilityhotbar.state.BarState;
 import org.bitwisemadness.abilityhotbar.state.BarStateAttachments;
@@ -21,24 +19,28 @@ import org.bitwisemadness.abilityhotbar.state.LoadoutPresets;
  *
  * @param name the candidate preset name (raw client input)
  */
-public record DeletePresetPayload(String name) implements CustomPacketPayload {
+public record DeletePresetPayload(String name) {
 
-    public static final Type<DeletePresetPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AbilityHotbar.MOD_ID, "delete_preset"));
-
-    public static final StreamCodec<ByteBuf, DeletePresetPayload> STREAM_CODEC =
-            ByteBufCodecs.STRING_UTF8.map(DeletePresetPayload::new, DeletePresetPayload::name);
-
-    @Override
-    public Type<? extends DeletePresetPayload> type() {
-        return TYPE;
+    /** Writes the wire form: record order, field for field. */
+    public void encode(FriendlyByteBuf buf) {
+        buf.writeUtf(name);
     }
 
-    /** Server handler: validate the name, delete, echo. */
-    public static void handle(DeletePresetPayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer player) {
-                BarState current = player.getData(BarStateAttachments.BAR_STATE);
+    /** Reads what {@link #encode} wrote. */
+    public static DeletePresetPayload decode(FriendlyByteBuf buf) {
+        return new DeletePresetPayload(buf.readUtf());
+    }
+
+    /**
+     * Handler (server thread via consumerMainThread).
+     */
+    public static void handle(DeletePresetPayload payload,
+            Supplier<NetworkEvent.Context> context) {
+        ServerPlayer player = context.get().getSender();
+        if (player == null) {
+            return; // serverbound receipt with no sender: nothing to resolve
+        }
+BarState current = BarStateAttachments.data(player);
                 String name = LoadoutPreset.validName(payload.name());
                 BarState next = name == null ? null : LoadoutPresets.delete(current, name);
                 if (next != null) {
@@ -46,7 +48,5 @@ public record DeletePresetPayload(String name) implements CustomPacketPayload {
                 } else {
                     BarStateSync.sendSnapshot(player);
                 }
-            }
-        });
     }
 }

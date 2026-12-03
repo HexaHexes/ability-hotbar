@@ -28,9 +28,9 @@ import org.junit.jupiter.api.Test;
 class BarStateTest {
 
     private static final ResourceLocation FIREBALL =
-            ResourceLocation.fromNamespaceAndPath("tensura", "fireball");
+            new ResourceLocation("tensura", "fireball");
     private static final ResourceLocation HEAL =
-            ResourceLocation.fromNamespaceAndPath("tensura", "heal");
+            new ResourceLocation("tensura", "heal");
 
     /**
      * The serializer's default form reads the live static registry on load
@@ -84,8 +84,8 @@ class BarStateTest {
                 .withSelectedSlot(1);
 
         BarStateSerializer serializer = new BarStateSerializer();
-        CompoundTag tag = serializer.write(original, null);
-        BarState restored = serializer.read(null, tag, null);
+        CompoundTag tag = BarStateSerializer.write(original);
+        BarState restored = BarStateSerializer.read(tag);
 
         assertEquals(original.assignments().length, restored.assignments().length);
         assertEquals(FIREBALL, restored.assignment(0).abilityId());
@@ -101,9 +101,9 @@ class BarStateTest {
         // is later reduced - the persisted count wins so data is never truncated.
         BarState original = BarState.empty(5).withAssignment(4, HEAL);
         BarStateSerializer serializer = new BarStateSerializer();
-        CompoundTag tag = serializer.write(original, null);
+        CompoundTag tag = BarStateSerializer.write(original);
 
-        BarState restored = serializer.read(null, tag, null);
+        BarState restored = BarStateSerializer.read(tag);
         assertEquals(5, restored.assignments().length);
         assertEquals(HEAL, restored.assignment(4).abilityId());
     }
@@ -114,9 +114,9 @@ class BarStateTest {
         // it. The raw id must be kept, not replaced or dropped (REQ-HOT-21).
         BarState original = BarState.empty(2).withAssignment(0, FIREBALL);
         BarStateSerializer serializer = new BarStateSerializer();
-        CompoundTag tag = serializer.write(original, null);
+        CompoundTag tag = BarStateSerializer.write(original);
 
-        BarState restored = serializer.read(null, tag, null);
+        BarState restored = BarStateSerializer.read(tag);
         assertEquals(FIREBALL, restored.assignment(0).abilityId());
         assertTrue(restored.assignment(0).isAssigned());
         assertFalse(restored.assignment(1).isAssigned());
@@ -186,7 +186,7 @@ class BarStateTest {
         // A registered non-assignable bar (or a diverged id) is a legitimate
         // active id this state does not store: every view must fail closed
         // rather than read another bar's data (ADR-012).
-        ResourceLocation ghost = ResourceLocation.fromNamespaceAndPath("other", "ghost_bar");
+        ResourceLocation ghost = new ResourceLocation("other", "ghost_bar");
         BarState state = BarState.empty(3).withActiveBar(ghost);
 
         assertEquals(0, state.assignments().length);
@@ -237,7 +237,7 @@ class BarStateTest {
     // --- reconciledWith (ADR-012) ------------------------------------------
 
     private static HotbarRegistration registration(String id, boolean assignable) {
-        return new HotbarRegistration(ResourceLocation.parse(id), "test.bar", assignable);
+        return new HotbarRegistration(new ResourceLocation(id), "test.bar", assignable);
     }
 
     @Test
@@ -249,7 +249,7 @@ class BarStateTest {
 
         // assignable appended with its registration id, sized like the state's own bars
         assertEquals(3, reconciled.bars().length);
-        assertEquals(ResourceLocation.fromNamespaceAndPath("otherpack", "extra"),
+        assertEquals(new ResourceLocation("otherpack", "extra"),
                 reconciled.bars()[2].id());
         assertEquals(3, reconciled.bars()[2].assignments().length);
         // non-assignable registrations get no attachment state at all
@@ -264,7 +264,7 @@ class BarStateTest {
     void reconcileKeepsStoredBarWithoutRegistration() {
         // Inert by identity: a stored bar whose registration is gone is kept,
         // never remapped onto a later registrant (ADR-012).
-        ResourceLocation orphanId = ResourceLocation.fromNamespaceAndPath("gone", "bar");
+        ResourceLocation orphanId = new ResourceLocation("gone", "bar");
         BarState stored = new BarState(
                 new Bar[]{
                         Bar.empty(HotbarRegistry.builtinBarId(0), 3),
@@ -280,7 +280,7 @@ class BarStateTest {
         assertEquals(orphanId, reconciled.bars()[1].id());
         assertEquals(FIREBALL, reconciled.bars()[1].assignment(1).abilityId());
         // newcomer got its own fresh bar - the orphan's state was not handed over
-        assertEquals(ResourceLocation.fromNamespaceAndPath("newcomer", "bar"),
+        assertEquals(new ResourceLocation("newcomer", "bar"),
                 reconciled.bars()[2].id());
         assertTrue(reconciled.bars()[2].assignment(1).isEmpty());
     }
@@ -288,7 +288,7 @@ class BarStateTest {
     @Test
     void reconcileReanchorsUnknownActiveIdToFirstStoredBar() {
         BarState state = BarState.empty(3)
-                .withActiveBar(ResourceLocation.fromNamespaceAndPath("missing", "bar"));
+                .withActiveBar(new ResourceLocation("missing", "bar"));
 
         try (LogCapture logs = LogCapture.forLogger(BarState.class)) {
             BarState reconciled = state.reconciledWith(List.of());
@@ -304,7 +304,7 @@ class BarStateTest {
     void reconcileKeepsRegisteredNonAssignableActiveId() {
         // The active id of a live non-assignable registration is legitimate
         // even though this state stores no bar for it - kept, views fail closed.
-        ResourceLocation curios = ResourceLocation.fromNamespaceAndPath("pseudocore", "curios");
+        ResourceLocation curios = new ResourceLocation("pseudocore", "curios");
         BarState state = BarState.empty(3).withActiveBar(curios);
 
         BarState reconciled = state.reconciledWith(List.of(registration("pseudocore:curios", false)));

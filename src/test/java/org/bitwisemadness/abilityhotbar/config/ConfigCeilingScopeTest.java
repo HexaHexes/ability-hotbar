@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
  * set {@code maxBars = 3}, reasonably expected three bars, and met the pack's
  * registered bars instead - the behavior was correct, the promise was not.
  *
- * <p>The comment half reads the live {@link org.neoforged.neoforge.common.ModConfigSpec.ValueSpec}
+ * <p>The comment half reads the live {@link org.neoforged.neoforge.common.ForgeConfigSpec.ValueSpec}
  * (the exact string the TOML writer emits), never the source text.</p>
  */
 class ConfigCeilingScopeTest {

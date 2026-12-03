@@ -32,27 +32,27 @@ import org.junit.jupiter.api.Test;
  */
 class MenuQueryTest {
 
-    private static final ResourceLocation SKILL = ResourceLocation.fromNamespaceAndPath("tensura", "skill");
-    private static final ResourceLocation MAGIC = ResourceLocation.fromNamespaceAndPath("tensura", "magic");
-    private static final ResourceLocation SPELL = ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "spell");
-    private static final ResourceLocation WILL = ResourceLocation.fromNamespaceAndPath("tensura", "battlewill");
+    private static final ResourceLocation SKILL = new ResourceLocation("tensura", "skill");
+    private static final ResourceLocation MAGIC = new ResourceLocation("tensura", "magic");
+    private static final ResourceLocation SPELL = new ResourceLocation("irons_spellbooks", "spell");
+    private static final ResourceLocation WILL = new ResourceLocation("tensura", "battlewill");
 
     private static final ResourceLocation FIREBALL =
-            ResourceLocation.fromNamespaceAndPath("tensura", "fireball");
+            new ResourceLocation("tensura", "fireball");
     private static final ResourceLocation HEAL =
-            ResourceLocation.fromNamespaceAndPath("tensura", "heal");
+            new ResourceLocation("tensura", "heal");
     private static final ResourceLocation FLASH =
-            ResourceLocation.fromNamespaceAndPath("tensura", "flash");
+            new ResourceLocation("tensura", "flash");
     private static final ResourceLocation FIREBOLT =
-            ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "firebolt");
+            new ResourceLocation("irons_spellbooks", "firebolt");
     private static final ResourceLocation PRESS =
-            ResourceLocation.fromNamespaceAndPath("pseudocore_curios", "press");
+            new ResourceLocation("pseudocore_curios", "press");
     private static final ResourceLocation CURIOS =
-            ResourceLocation.fromNamespaceAndPath("pseudocore", "curios");
+            new ResourceLocation("pseudocore", "curios");
     private static final ResourceLocation EXTRA =
-            ResourceLocation.fromNamespaceAndPath("otherpack", "extra");
+            new ResourceLocation("otherpack", "extra");
     private static final ResourceLocation RAGNAROK =
-            ResourceLocation.fromNamespaceAndPath("tensura", "ragnarok");
+            new ResourceLocation("tensura", "ragnarok");
 
     private static AbilityDefinition def(String displayKey, ResourceLocation category, Set<String> tags) {
         return new AbilityDefinition(displayKey, null, category, ActivationType.INSTANT, java.util.List.of(),
@@ -314,7 +314,7 @@ class MenuQueryTest {
         // core#124 / hotbar#153: a declared NEVER id drops out of the
         // pool every menu query reads; an undeclared id stays - unknown
         // never hides.
-        var hidden = ResourceLocation.fromNamespaceAndPath("tensura", "hidden_probe");
+        var hidden = new ResourceLocation("tensura", "hidden_probe");
         Map<ResourceLocation, AbilityDefinition> entries = new LinkedHashMap<>();
         entries.put(SKILL, def("tensura.skill.a", SKILL, Set.of()));
         entries.put(hidden, def("tensura.skill.b", SKILL, Set.of()));

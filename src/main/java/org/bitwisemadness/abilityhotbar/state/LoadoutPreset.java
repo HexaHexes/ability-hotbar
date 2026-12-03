@@ -2,10 +2,8 @@ package org.bitwisemadness.abilityhotbar.state;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.netty.buffer.ByteBuf;
 import java.util.Arrays;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import org.bitwisemadness.abilitycore.config.ConfigDiagnostics;
 import org.bitwisemadness.abilityhotbar.config.HotbarServerConfig;
@@ -73,13 +71,28 @@ public record LoadoutPreset(String name, ResourceLocation barId,
                     new LoadoutPreset(name, barId, assignments.toArray(new SlotAssignment[0]))));
 
     /** Network codec for the snapshot's preset list (ADR-003, display data). */
-    public static final StreamCodec<ByteBuf, LoadoutPreset> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.STRING_UTF8, LoadoutPreset::name,
-            ResourceLocation.STREAM_CODEC, LoadoutPreset::barId,
-            SlotAssignment.STREAM_CODEC.apply(ByteBufCodecs.list()),
-            p -> Arrays.asList(p.assignments()),
-            LoadoutPreset::fromParts
-    );
+    /** Writes the preset: name, bar id, slot row (varint count). */
+    public static void encode(FriendlyByteBuf buf, LoadoutPreset preset) {
+        buf.writeUtf(preset.name());
+        buf.writeResourceLocation(preset.barId());
+        SlotAssignment[] row = preset.assignments();
+        buf.writeVarInt(row.length);
+        for (SlotAssignment assignment : row) {
+            SlotAssignment.encode(buf, assignment);
+        }
+    }
+
+    /** Reads what {@link #encode} wrote. */
+    public static LoadoutPreset decode(FriendlyByteBuf buf) {
+        String name = buf.readUtf();
+        ResourceLocation barId = buf.readResourceLocation();
+        int count = buf.readVarInt();
+        SlotAssignment[] row = new SlotAssignment[count];
+        for (int i = 0; i < count; i++) {
+            row[i] = SlotAssignment.decode(buf);
+        }
+        return LoadoutPreset.fromParts(name, barId, Arrays.asList(row));
+    }
 
     private static LoadoutPreset fromParts(String name, ResourceLocation barId,
             java.util.List<SlotAssignment> assignments) {

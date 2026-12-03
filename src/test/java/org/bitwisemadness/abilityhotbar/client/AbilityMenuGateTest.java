@@ -27,7 +27,7 @@ import org.junit.jupiter.api.Test;
 class AbilityMenuGateTest {
 
     private static final ResourceLocation FIREBALL =
-            ResourceLocation.fromNamespaceAndPath("tensura", "fireball");
+            new ResourceLocation("tensura", "fireball");
 
     private Registry<AbilityDefinition> previousRegistry;
 
@@ -43,7 +43,7 @@ class AbilityMenuGateTest {
 
     private static AbilityDefinition definition() {
         return new AbilityDefinition("tensura.skill.gate", null,
-                ResourceLocation.fromNamespaceAndPath("tensura", "skill"),
+                new ResourceLocation("tensura", "skill"),
                 ActivationType.INSTANT, java.util.List.of(),
                 ConsumptionStrategies.ALL, AmountResolvers.STATIC, Set.of(), Map.of());
     }

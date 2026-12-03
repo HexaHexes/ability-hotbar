@@ -42,7 +42,7 @@ public final class MinecraftBootstrap {
      */
     private static void installEmptyLoadingModList() {
         try {
-            Class<?> type = Class.forName("net.neoforged.fml.loading.LoadingModList");
+            Class<?> type = Class.forName("net.minecraftforge.fml.loading.LoadingModList");
             Field instance = type.getDeclaredField("INSTANCE");
             instance.setAccessible(true);
             if (instance.get(null) != null) {

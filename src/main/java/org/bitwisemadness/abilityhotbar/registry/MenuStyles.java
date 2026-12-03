@@ -24,7 +24,7 @@ public final class MenuStyles {
 
     /** The shipped style's core-owned id (the config's default answer). */
     public static final ResourceLocation BUILT_IN =
-            ResourceLocation.fromNamespaceAndPath("ability_hotbar", "trs_saodark");
+            new ResourceLocation("ability_hotbar", "trs_saodark");
 
     private static final List<MenuStyleEntry> STYLES = new CopyOnWriteArrayList<>();
 
@@ -76,7 +76,7 @@ public final class MenuStyles {
     public static MenuStyle active(String configuredId) {
         if (configuredId != null && !configuredId.isEmpty()) {
             try {
-                Optional<MenuStyleEntry> entry = get(ResourceLocation.parse(configuredId));
+                Optional<MenuStyleEntry> entry = get(new ResourceLocation(configuredId));
                 if (entry.isPresent()) {
                     return entry.get().style();
                 }

@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
 class BarStateStreamCodecTest {
 
     private static final ResourceLocation CURIOS =
-            ResourceLocation.fromNamespaceAndPath("pseudocore", "curios");
+            new ResourceLocation("pseudocore", "curios");
 
     /** The seeding fixture registers a bar; keep the static registry clean. */
     @BeforeEach
@@ -47,8 +47,8 @@ class BarStateStreamCodecTest {
     @Test
     void roundTripsAssignmentsSelectionAndSchema() {
         BarState original = BarState.empty(4)
-                .withAssignment(0, ResourceLocation.fromNamespaceAndPath("tensura", "fireball"))
-                .withAssignment(3, ResourceLocation.fromNamespaceAndPath("iss", "magic_missile"))
+                .withAssignment(0, new ResourceLocation("tensura", "fireball"))
+                .withAssignment(3, new ResourceLocation("iss", "magic_missile"))
                 .withSelectedSlot(2);
 
         BarState decoded = roundTrip(original);
@@ -87,7 +87,7 @@ class BarStateStreamCodecTest {
                 stored = bar;
             }
         }        assertTrue(stored != null, "the content-owned bar itself crosses the wire");
-        assertEquals(ResourceLocation.fromNamespaceAndPath("pseudocore_curios", "press"),
+        assertEquals(new ResourceLocation("pseudocore_curios", "press"),
                 stored.assignment(2).abilityId(), "the seeded cell survives the snapshot");
     }
 
@@ -97,10 +97,10 @@ class BarStateStreamCodecTest {
         // and the active bar id must all survive the wire (ADR-011/012; both
         // sides ship together).
         BarState original = BarState.empty(3, 3)
-                .withAssignment(0, ResourceLocation.fromNamespaceAndPath("tensura", "fireball"))
+                .withAssignment(0, new ResourceLocation("tensura", "fireball"))
                 .withSelectedSlot(2)
                 .withActiveBar(HotbarRegistry.builtinBarId(1))
-                .withAssignment(2, ResourceLocation.fromNamespaceAndPath("iss", "magic_missile"))
+                .withAssignment(2, new ResourceLocation("iss", "magic_missile"))
                 .withSelectedSlot(1);
 
         BarState decoded = roundTrip(original);
@@ -114,10 +114,10 @@ class BarStateStreamCodecTest {
         assertEquals(HotbarRegistry.builtinBarId(2), decoded.bars()[2].id());
         // Active-bar view targets bar 1.
         assertEquals(1, decoded.selectedSlot());
-        assertEquals(ResourceLocation.fromNamespaceAndPath("iss", "magic_missile"),
+        assertEquals(new ResourceLocation("iss", "magic_missile"),
                 decoded.assignment(2).abilityId());
         // Bar 0 kept its own slot and selection.
-        assertEquals(ResourceLocation.fromNamespaceAndPath("tensura", "fireball"),
+        assertEquals(new ResourceLocation("tensura", "fireball"),
                 decoded.bars()[0].assignment(0).abilityId());
         assertEquals(2, decoded.bars()[0].selectedSlot());
         // Bar 2 is untouched by the others.

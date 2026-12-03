@@ -36,13 +36,13 @@ class ContentPlanTest {
     }
 
     private static final ResourceLocation BAR =
-            ResourceLocation.fromNamespaceAndPath("pseudocore", "curios");
+            new ResourceLocation("pseudocore", "curios");
     private static final ResourceLocation OTHER =
-            ResourceLocation.fromNamespaceAndPath("pseudocore", "other");
+            new ResourceLocation("pseudocore", "other");
     private static final ResourceLocation EMPTY_SPRITE =
-            ResourceLocation.fromNamespaceAndPath("curios", "slot/empty_curio_slot");
+            new ResourceLocation("curios", "slot/empty_curio_slot");
     private static final ResourceLocation ICON =
-            ResourceLocation.fromNamespaceAndPath("iss", "spell/fireball");
+            new ResourceLocation("iss", "spell/fireball");
 
     @BeforeEach
     @AfterEach

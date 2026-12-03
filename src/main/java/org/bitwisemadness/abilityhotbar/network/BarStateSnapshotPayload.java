@@ -1,10 +1,9 @@
 package org.bitwisemadness.abilityhotbar.network;
 
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import java.util.function.Supplier;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraftforge.network.NetworkEvent;
 import org.bitwisemadness.abilityhotbar.AbilityHotbar;
 import org.bitwisemadness.abilityhotbar.client.ClientBarState;
 import org.bitwisemadness.abilityhotbar.state.BarState;
@@ -18,21 +17,24 @@ import org.bitwisemadness.abilityhotbar.state.BarState;
  *
  * @param state the authoritative bar state
  */
-public record BarStateSnapshotPayload(BarState state) implements CustomPacketPayload {
+public record BarStateSnapshotPayload(BarState state) {
 
-    public static final Type<BarStateSnapshotPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(AbilityHotbar.MOD_ID, "bar_state_snapshot"));
-
-    public static final StreamCodec<ByteBuf, BarStateSnapshotPayload> STREAM_CODEC =
-            BarState.STREAM_CODEC.map(BarStateSnapshotPayload::new, BarStateSnapshotPayload::state);
-
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    /** Writes the wire form: delegates to BarState's codec. */
+    public void encode(FriendlyByteBuf buf) {
+        state.encode(buf);
     }
 
-    /** Client handler: store the snapshot. Only ever invoked on a physical client. */
-    public static void handle(BarStateSnapshotPayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> ClientBarState.set(payload.state()));
+    /** Reads what {@link #encode} wrote. */
+    public static BarStateSnapshotPayload decode(FriendlyByteBuf buf) {
+        return new BarStateSnapshotPayload(BarState.decode(buf));
+    }
+
+    /**
+     * Handler (client thread via consumerMainThread): store the snapshot.
+     */
+    public static void handle(BarStateSnapshotPayload payload,
+            Supplier<NetworkEvent.Context> context) {
+        // client handler: consumerMainThread already runs this on the client thread.
+        ClientBarState.set(payload.state());
     }
 }

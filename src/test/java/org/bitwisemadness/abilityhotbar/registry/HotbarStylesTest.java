@@ -17,18 +17,18 @@ import org.junit.jupiter.api.Test;
 class HotbarStylesTest {
 
     private static final ResourceLocation STYLE =
-            ResourceLocation.fromNamespaceAndPath("otherpack", "branded");
+            new ResourceLocation("otherpack", "branded");
     private static final ResourceLocation OTHER_STYLE =
-            ResourceLocation.fromNamespaceAndPath("otherpack", "neon");
+            new ResourceLocation("otherpack", "neon");
     private static final ResourceLocation ASSIGNABLE =
-            ResourceLocation.fromNamespaceAndPath("otherpack", "player_bar");
+            new ResourceLocation("otherpack", "player_bar");
     private static final ResourceLocation CONTENT =
-            ResourceLocation.fromNamespaceAndPath("otherpack", "content_bar");
+            new ResourceLocation("otherpack", "content_bar");
     private static final BarTextures TEXTURES = new BarTextures(
-            ResourceLocation.fromNamespaceAndPath("otherpack", "gui/sprites/branded/background"),
-            ResourceLocation.fromNamespaceAndPath("otherpack", "gui/sprites/branded/selection"));
+            new ResourceLocation("otherpack", "gui/sprites/branded/background"),
+            new ResourceLocation("otherpack", "gui/sprites/branded/selection"));
     private static final BarTextures OTHER_TEXTURES = new BarTextures(
-            ResourceLocation.fromNamespaceAndPath("otherpack", "gui/sprites/neon/background"),
+            new ResourceLocation("otherpack", "gui/sprites/neon/background"),
             null);
 
     @AfterEach
@@ -61,7 +61,7 @@ class HotbarStylesTest {
         assertEquals(List.of(STYLE, OTHER_STYLE),
                 HotbarStyles.all().stream().map(HotbarStyle::id).toList(),
                 "registration order drives the cycler");
-        assertTrue(HotbarStyles.get(ResourceLocation.fromNamespaceAndPath("nobody", "missing")).isEmpty());
+        assertTrue(HotbarStyles.get(new ResourceLocation("nobody", "missing")).isEmpty());
     }
 
     @Test
@@ -83,7 +83,7 @@ class HotbarStylesTest {
         HotbarRegistration assignable = new HotbarRegistration(ASSIGNABLE, "otherpack.bar.player", true);
 
         String unknown = HotbarStyles.withStyle("", ASSIGNABLE,
-                ResourceLocation.fromNamespaceAndPath("otherpack", "gone").toString());
+                new ResourceLocation("otherpack", "gone").toString());
         assertEquals(assignable.textures(), HotbarStyles.effective(assignable, unknown, ASSIGNABLE),
                 "a style that was removed falls back, never a crash");
 
@@ -99,7 +99,7 @@ class HotbarStylesTest {
     void thePreferenceStringRoundTripsPerBar() {
         HotbarStyles.register(STYLE, "otherpack.style.branded", TEXTURES);
         HotbarStyles.register(OTHER_STYLE, "otherpack.style.neon", OTHER_TEXTURES);
-        ResourceLocation other = ResourceLocation.fromNamespaceAndPath("otherpack", "other_bar");
+        ResourceLocation other = new ResourceLocation("otherpack", "other_bar");
 
         String raw = HotbarStyles.withStyle("", ASSIGNABLE, STYLE.toString());
         raw = HotbarStyles.withStyle(raw, other, OTHER_STYLE.toString());
@@ -113,6 +113,6 @@ class HotbarStylesTest {
 
         assertEquals(null, HotbarStyles.playerStyleId("", ASSIGNABLE));
         assertEquals(null, HotbarStyles.playerStyleId(raw,
-                ResourceLocation.fromNamespaceAndPath("otherpack", "never_set")));
+                new ResourceLocation("otherpack", "never_set")));
     }
 }

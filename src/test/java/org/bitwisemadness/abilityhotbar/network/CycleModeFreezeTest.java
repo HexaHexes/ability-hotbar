@@ -19,9 +19,9 @@ import org.junit.jupiter.api.Test;
 class CycleModeFreezeTest {
 
     private static final ResourceLocation ABILITY =
-            ResourceLocation.fromNamespaceAndPath("freeze_test", "art");
+            new ResourceLocation("freeze_test", "art");
     private static final ResourceLocation OTHER =
-            ResourceLocation.fromNamespaceAndPath("freeze_test", "other");
+            new ResourceLocation("freeze_test", "other");
 
     @Test
     void everyUnsetSlotOfTheAbilityKeepsWhatItWasShowing() {

@@ -5,18 +5,18 @@ import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import org.bitwisemadness.abilitycore.api.ActivationSource;
 import org.bitwisemadness.abilityhotbar.AbilityHotbar;
 import org.bitwisemadness.abilityhotbar.compat.CoreActivationCompat;
 import org.bitwisemadness.abilityhotbar.config.HotbarClientConfig;
 import org.bitwisemadness.abilityhotbar.config.HotbarConfig;
+import org.bitwisemadness.abilityhotbar.network.HotbarNetwork;
 import org.bitwisemadness.abilityhotbar.network.SelectSlotPayload;
 import org.bitwisemadness.abilityhotbar.network.SwitchBarPayload;
 import org.bitwisemadness.abilityhotbar.registry.HotbarRegistration;
@@ -57,7 +57,7 @@ import org.bitwisemadness.abilityhotbar.state.BarSwitching;
  *
  * <p>Registered for the physical client only.</p>
  */
-@EventBusSubscriber(modid = AbilityHotbar.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = AbilityHotbar.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class HotbarInputHandler {
 
     private HotbarInputHandler() {
@@ -175,7 +175,7 @@ public final class HotbarInputHandler {
             return;
         }
         BarState state = localState();
-        if (state == null || event.getScrollDeltaY() == 0.0) {
+        if (state == null || event.getScrollDelta() == 0.0) {
             return;
         }
         if (slotModifier) {
@@ -195,12 +195,12 @@ public final class HotbarInputHandler {
             return;
         }
         // Vanilla parity (tested in BarSelectionTest): scroll up -> left, down -> right.
-        int direction = BarSelection.scrollDirection(event.getScrollDeltaY());
+        int direction = BarSelection.scrollDirection(event.getScrollDelta());
         if (direction == 0) {
             return;
         }
         int next = BarSelection.slotAfterScroll(state.selectedSlot(), direction, slotCount);
-        PacketDistributor.sendToServer(new SelectSlotPayload(next));
+        HotbarNetwork.CHANNEL.sendToServer(new SelectSlotPayload(next));
         event.setCanceled(true);
     }
 
@@ -212,7 +212,7 @@ public final class HotbarInputHandler {
      */
     private static void cycleBarByScroll(BarState state, InputEvent.MouseScrollingEvent event) {
         event.setCanceled(true);
-        int direction = BarSelection.scrollDirection(event.getScrollDeltaY());
+        int direction = BarSelection.scrollDirection(event.getScrollDelta());
         int window = HotbarConfig.effectiveHotbarCount();
         List<HotbarRegistration> registrations = HotbarRegistry.all();
         Optional<ResourceLocation> target = HotbarClientConfig.SKIP_EMPTY_BARS.get()
@@ -224,7 +224,10 @@ public final class HotbarInputHandler {
 
     /** Rising-edge dispatch, falling-edge release (one tap = press + one key-up). */
     @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Post event) {
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return; // one run per tick: the END phase (the Post event's shape)
+        }
         // The key-up half first, ungated: an up-edge with a screen open
         // (chat opened mid-hold) must still end the hold - see
         // releaseHeldKeys. REQ-HOT-18's gate applies to presses only.
@@ -245,7 +248,7 @@ public final class HotbarInputHandler {
                 // vanilla parity (hotbar#108): the digit parks the cursor on
                 // its slot too - two independent intents over one key press
                 digitSelection(i, state.selectedSlot(), drawn)
-                        .ifPresent(payload -> PacketDistributor.sendToServer(payload));
+                        .ifPresent(payload -> HotbarNetwork.CHANNEL.sendToServer(payload));
                 activate(state, i, ActivationSource.DIRECT_SLOT, i);
             }
         }
@@ -312,7 +315,7 @@ public final class HotbarInputHandler {
                     if (HotbarClientConfig.SWITCH_TOAST.get()) {
                         SwitchToast.show(target);
                     }
-                    PacketDistributor.sendToServer(new SwitchBarPayload(target));
+                    HotbarNetwork.CHANNEL.sendToServer(new SwitchBarPayload(target));
                 });
     }
 

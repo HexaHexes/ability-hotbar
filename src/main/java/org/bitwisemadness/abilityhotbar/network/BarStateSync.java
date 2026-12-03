@@ -5,12 +5,13 @@ import java.util.Optional;
 import java.util.function.Function;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraftforge.network.PacketDistributor;
 import org.bitwisemadness.abilitycore.api.AbilityModes;
 import org.bitwisemadness.abilitycore.api.ModeContract;
 import org.bitwisemadness.abilitycore.config.ConfigDiagnostics;
 import org.bitwisemadness.abilityhotbar.UnlockReconciler;
 import org.bitwisemadness.abilityhotbar.config.HotbarServerConfig;
+import org.bitwisemadness.abilityhotbar.network.HotbarNetwork;
 import org.bitwisemadness.abilityhotbar.state.Bar;
 import org.bitwisemadness.abilityhotbar.state.BarState;
 import org.bitwisemadness.abilityhotbar.state.BarStateAttachments;
@@ -69,11 +70,11 @@ public final class BarStateSync {
 
     /** Sends the player's current bar state to their client (unlock-reconciled first). */
     public static void sendSnapshot(ServerPlayer player) {
-        BarState current = player.getData(BarStateAttachments.BAR_STATE);
+        BarState current = BarStateAttachments.data(player);
         BarState effective = paddedToCeiling(UnlockReconciler.reconcile(player, current)
                 .orElse(current));
         if (effective != current) {
-            player.setData(BarStateAttachments.BAR_STATE, effective);
+            BarStateAttachments.set(player, effective);
         }
         send(player, effective);
     }
@@ -94,13 +95,14 @@ public final class BarStateSync {
     }
 
     private static void persistAndEcho(ServerPlayer player, BarState effective) {
-        player.setData(BarStateAttachments.BAR_STATE, effective);
+        BarStateAttachments.set(player, effective);
         send(player, effective);
     }
 
     /** The wire copy: the persisted state with every fillable mode projected. */
     private static void send(ServerPlayer player, BarState effective) {
-        PacketDistributor.sendToPlayer(player, new BarStateSnapshotPayload(
+        HotbarNetwork.CHANNEL.send(
+                PacketDistributor.PLAYER.with(() -> player), new BarStateSnapshotPayload(
                 hydrated(effective, id -> ModeContract.currentMode(player, id))));
     }
 

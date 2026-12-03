@@ -30,13 +30,13 @@ import org.junit.jupiter.api.Test;
 class BarCyclingTest {
 
     private static final ResourceLocation EXTRA =
-            ResourceLocation.fromNamespaceAndPath("otherpack", "extra");
+            new ResourceLocation("otherpack", "extra");
     private static final ResourceLocation CURIOS =
-            ResourceLocation.fromNamespaceAndPath("pseudocore", "curios");
+            new ResourceLocation("pseudocore", "curios");
     private static final ResourceLocation FIREBALL =
-            ResourceLocation.fromNamespaceAndPath("tensura", "fireball");
+            new ResourceLocation("tensura", "fireball");
     private static final ResourceLocation GHOST =
-            ResourceLocation.fromNamespaceAndPath("tensura", "ghost_missing");
+            new ResourceLocation("tensura", "ghost_missing");
 
     /**
      * The provider fixtures register against the static registries (a

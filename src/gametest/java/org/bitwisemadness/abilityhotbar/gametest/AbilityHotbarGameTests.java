@@ -5,11 +5,10 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.GameType;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import org.bitwisemadness.abilityhotbar.AbilityHotbar;
 import org.bitwisemadness.abilityhotbar.config.HotbarServerConfig;
 import org.bitwisemadness.abilityhotbar.content.HotbarContentProvider;
@@ -46,19 +45,19 @@ public final class AbilityHotbarGameTests {
      */
     @GameTest(template = "empty")
     public static void bar_state_attachment_roundtrips(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        Player player = helper.makeMockPlayer();
 
-        BarState initial = player.getData(BarStateAttachments.BAR_STATE);
+        BarState initial = BarStateAttachments.data(player);
         helper.assertTrue(initial.assignments().length >= 1,
                 "default bar state should expose at least one slot");
         helper.assertTrue(initial.assignment(0).isEmpty(),
                 "default slot 0 should be empty");
 
         ResourceLocation abilityId =
-                ResourceLocation.fromNamespaceAndPath(AbilityHotbar.MOD_ID, "test_ability");
-        player.setData(BarStateAttachments.BAR_STATE, initial.withAssignment(0, abilityId));
+                new ResourceLocation(AbilityHotbar.MOD_ID, "test_ability");
+        BarStateAttachments.set(player, initial.withAssignment(0, abilityId));
 
-        BarState updated = player.getData(BarStateAttachments.BAR_STATE);
+        BarState updated = BarStateAttachments.data(player);
         helper.assertTrue(updated.assignment(0).isAssigned(),
                 "slot 0 should be assigned after setData");
         helper.assertTrue(abilityId.equals(updated.assignment(0).abilityId()),
@@ -72,14 +71,14 @@ public final class AbilityHotbarGameTests {
      */
     @GameTest(template = "empty")
     public static void assignment_request_resolves_server_side(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer(GameType.CREATIVE);
-        BarState initial = player.getData(BarStateAttachments.BAR_STATE);
+        Player player = helper.makeMockPlayer();
+        BarState initial = BarStateAttachments.data(player);
 
         BarState next = BarAssignments.assign(initial, initial.activeBarId(), 0, "tensura:fireball")
                 .orElse(null);
         helper.assertTrue(next != null, "a valid assignment must resolve");
-        player.setData(BarStateAttachments.BAR_STATE, next);
-        helper.assertTrue(player.getData(BarStateAttachments.BAR_STATE).assignment(0).isAssigned(),
+        BarStateAttachments.set(player, next);
+        helper.assertTrue(BarStateAttachments.data(player).assignment(0).isAssigned(),
                 "slot 0 must be assigned after a valid request");
         helper.assertTrue(BarAssignments.assign(initial, initial.activeBarId(),
                         initial.assignments().length, "tensura:fireball").isEmpty(),
@@ -100,13 +99,13 @@ public final class AbilityHotbarGameTests {
      */
     @GameTest(template = "empty")
     public static void switch_changes_only_the_active_bar(GameTestHelper helper) {
-        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        Player player = helper.makeMockPlayer();
         ResourceLocation abilityId =
-                ResourceLocation.fromNamespaceAndPath(AbilityHotbar.MOD_ID, "test_ability");
-        BarState seeded = player.getData(BarStateAttachments.BAR_STATE)
+                new ResourceLocation(AbilityHotbar.MOD_ID, "test_ability");
+        BarState seeded = BarStateAttachments.data(player)
                 .withAssignment(0, abilityId)
                 .withSelectedSlot(2);
-        player.setData(BarStateAttachments.BAR_STATE, seeded);
+        BarStateAttachments.set(player, seeded);
 
         int ceiling = HotbarServerConfig.MAX_HOTBAR_COUNT.get();
         BarState switched = BarSwitching.switchTo(seeded, HotbarRegistry.builtinBarId(1), ceiling)
@@ -139,14 +138,14 @@ public final class AbilityHotbarGameTests {
         helper.assertTrue(BarSwitching.switchTo(seeded, HotbarRegistry.builtinBarId(ceiling), ceiling).isEmpty(),
                 "a built-in at the ceiling must be rejected fail-closed");
         helper.assertTrue(BarSwitching.switchTo(seeded,
-                        ResourceLocation.fromNamespaceAndPath("nobody", "nowhere"), ceiling).isEmpty(),
+                        new ResourceLocation("nobody", "nowhere"), ceiling).isEmpty(),
                 "an unregistered id must be rejected fail-closed");
 
         // The payload handler's persist step keeps the switched state on the
         // player, so the next snapshot shows the new active bar.
-        player.setData(BarStateAttachments.BAR_STATE, switched);
+        BarStateAttachments.set(player, switched);
         helper.assertTrue(HotbarRegistry.builtinBarId(1)
-                        .equals(player.getData(BarStateAttachments.BAR_STATE).activeBarId()),
+                        .equals(BarStateAttachments.data(player).activeBarId()),
                 "the switched state must persist to the attachment");
         helper.succeed();
     }
@@ -163,7 +162,7 @@ public final class AbilityHotbarGameTests {
      */
     @GameTest(template = "empty")
     public static void content_bar_registers_without_linking_the_provider(GameTestHelper helper) {
-        ResourceLocation bar = ResourceLocation.fromNamespaceAndPath("otherpack", "gametest_content");
+        ResourceLocation bar = new ResourceLocation("otherpack", "gametest_content");
         HotbarContentProviders.registerContentBar(bar, "otherpack.bar.gametest");
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
