@@ -28,9 +28,11 @@ import org.junit.jupiter.api.Test;
 class BarStatePersistenceTest {
 
     private static final ResourceLocation FIREBALL =
-            new ResourceLocation("tensura", "fireball");
+            ResourceLocation.fromNamespaceAndPath("tensura", "fireball");
     private static final ResourceLocation HEAL =
-            new ResourceLocation("tensura", "heal");
+            ResourceLocation.fromNamespaceAndPath("tensura", "heal");
+
+    private final BarStateSerializer serializer = new BarStateSerializer();
 
     /**
      * {@code read()} reconciles against the live static registry (ADR-012), so
@@ -52,7 +54,7 @@ class BarStatePersistenceTest {
 
         BarState upgraded;
         try (LogCapture logs = LogCapture.forLogger(BarStateSerializer.class)) {
-            upgraded = BarStateSerializer.read(legacy);
+            upgraded = serializer.read(null, legacy, null);
 
             assertEquals(BarState.CURRENT_SCHEMA_VERSION, upgraded.schemaVersion());
             assertEquals(3, upgraded.assignments().length, "slot count inferred from the highest key");
@@ -73,10 +75,10 @@ class BarStatePersistenceTest {
     void currentVersionCompoundDoesNotLogAnUpgrade() {
         // The upgrade line must fire only on a real version step - a normal
         // relog of current-version data stays quiet (no log spam per login).
-        CompoundTag tag = BarStateSerializer.write(BarState.empty(3));
+        CompoundTag tag = serializer.write(BarState.empty(3), null);
 
         try (LogCapture logs = LogCapture.forLogger(BarStateSerializer.class)) {
-            BarStateSerializer.read(tag);
+            serializer.read(null, tag, null);
 
             assertTrue(logs.messages().stream().noneMatch(m -> m.contains("schema upgraded")),
                     "current-version data must not log an upgrade, got: " + logs.messages());
@@ -89,7 +91,7 @@ class BarStatePersistenceTest {
         legacy.putString("slot_0", FIREBALL.toString());
         legacy.putString("slot_4", HEAL.toString());
 
-        BarState upgraded = BarStateSerializer.read(legacy);
+        BarState upgraded = serializer.read(null, legacy, null);
 
         assertEquals(5, upgraded.assignments().length);
         assertEquals(FIREBALL, upgraded.assignment(0).abilityId());
@@ -108,7 +110,7 @@ class BarStatePersistenceTest {
 
         BarState loaded;
         try (LogCapture logs = LogCapture.forLogger(BarStateSerializer.class)) {
-            loaded = assertDoesNotThrow(() -> BarStateSerializer.read(tag));
+            loaded = assertDoesNotThrow(() -> serializer.read(null, tag, null));
 
             // REQ-HOT-15 AC 2: the bad key is named in a log line, per key.
             assertTrue(logs.messages().stream()
@@ -124,11 +126,11 @@ class BarStatePersistenceTest {
 
     @Test
     void outOfRangeSelectedSlotInNbtIsClampedToZero() {
-        CompoundTag tag = BarStateSerializer.write(BarState.empty(3));
+        CompoundTag tag = serializer.write(BarState.empty(3), null);
         // v2 keeps each bar's keys inside its bar_N compound.
         tag.getCompound("bar_0").putInt("selected_slot", 99);
 
-        BarState loaded = BarStateSerializer.read(tag);
+        BarState loaded = serializer.read(null, tag, null);
 
         assertEquals(0, loaded.selectedSlot());
         assertEquals(3, loaded.assignments().length);
@@ -138,7 +140,7 @@ class BarStatePersistenceTest {
     void fullyEmptyLegacyStateDefaultsToSingleSlot() {
         // No schema_version, no slot_count, no slot keys: a valid, non-throwing
         // single-slot empty state rather than a crash or a zero-length bar.
-        BarState loaded = BarStateSerializer.read(new CompoundTag());
+        BarState loaded = serializer.read(null, new CompoundTag(), null);
 
         assertTrue(loaded.assignments().length >= 1);
         assertTrue(loaded.assignment(0).isEmpty());
@@ -159,7 +161,7 @@ class BarStatePersistenceTest {
 
         BarState upgraded;
         try (LogCapture logs = LogCapture.forLogger(BarStateSerializer.class)) {
-            upgraded = BarStateSerializer.read(v1);
+            upgraded = serializer.read(null, v1, null);
 
             assertEquals(BarState.CURRENT_SCHEMA_VERSION, upgraded.schemaVersion());
             assertEquals(1, upgraded.bars().length, "flat data becomes exactly one bar");
@@ -180,7 +182,7 @@ class BarStatePersistenceTest {
         // The migrated state rewrites at the current version with the flat keys
         // nested under bar_0 (carrying its bar_id) - the ladder never reads
         // them as flat again.
-        CompoundTag rewritten = BarStateSerializer.write(upgraded);
+        CompoundTag rewritten = serializer.write(upgraded, null);
         assertEquals(BarState.CURRENT_SCHEMA_VERSION, rewritten.getInt("schema_version"));
         assertEquals(HotbarRegistry.builtinBarId(0).toString(),
                 rewritten.getString("active_bar"));
@@ -190,7 +192,7 @@ class BarStatePersistenceTest {
         assertEquals(3, bar0.getInt("slot_count"));
         assertEquals(2, bar0.getInt("selected_slot"));
         assertEquals(FIREBALL.toString(), bar0.getString("slot_0"));
-        BarState reloaded = BarStateSerializer.read(rewritten);
+        BarState reloaded = serializer.read(null, rewritten, null);
         assertEquals(HEAL, reloaded.assignment(2).abilityId());
     }
 
@@ -216,7 +218,7 @@ class BarStatePersistenceTest {
 
         BarState upgraded;
         try (LogCapture logs = LogCapture.forLogger(BarStateSerializer.class)) {
-            upgraded = BarStateSerializer.read(v2);
+            upgraded = serializer.read(null, v2, null);
 
             assertEquals(BarState.CURRENT_SCHEMA_VERSION, upgraded.schemaVersion());
             assertEquals(2, upgraded.bars().length);
@@ -237,10 +239,10 @@ class BarStatePersistenceTest {
         }
 
         // The rewrite now persists bar_id per bar, so a re-read is identity-stable.
-        CompoundTag rewritten = BarStateSerializer.write(upgraded);
+        CompoundTag rewritten = serializer.write(upgraded, null);
         assertEquals(HotbarRegistry.builtinBarId(1).toString(),
                 rewritten.getCompound("bar_1").getString("bar_id"));
-        BarState reloaded = BarStateSerializer.read(rewritten);
+        BarState reloaded = serializer.read(null, rewritten, null);
         assertEquals(HotbarRegistry.builtinBarId(1), reloaded.activeBarId());
         assertEquals(HEAL, reloaded.bars()[1].assignment(2).abilityId());
     }
@@ -256,13 +258,13 @@ class BarStatePersistenceTest {
                 .withActiveBar(HotbarRegistry.builtinBarId(2))
                 .withSelectedSlot(2);
 
-        CompoundTag tag = BarStateSerializer.write(original);
+        CompoundTag tag = serializer.write(original, null);
         assertEquals(3, tag.getInt("bar_count"));
         assertEquals(HotbarRegistry.builtinBarId(2).toString(), tag.getString("active_bar"));
         assertEquals(HotbarRegistry.builtinBarId(1).toString(),
                 tag.getCompound("bar_1").getString("bar_id"));
 
-        BarState restored = BarStateSerializer.read(tag);
+        BarState restored = serializer.read(null, tag, null);
 
         assertEquals(3, restored.bars().length);
         assertEquals(HotbarRegistry.builtinBarId(2), restored.activeBarId());
@@ -288,12 +290,12 @@ class BarStatePersistenceTest {
         // #77 AC 6: an active id that is neither stored nor registered is
         // re-anchored on load, with a log line, and no bar data is lost.
         BarState original = BarState.empty(3, 2).withAssignment(0, FIREBALL);
-        CompoundTag tag = BarStateSerializer.write(original);
+        CompoundTag tag = serializer.write(original, null);
         tag.putString("active_bar", "missing:bar");
 
         BarState loaded;
         try (LogCapture logs = LogCapture.forLogger(BarState.class)) {
-            loaded = BarStateSerializer.read(tag);
+            loaded = serializer.read(null, tag, null);
 
             assertEquals(HotbarRegistry.builtinBarId(0), loaded.activeBarId());
             assertEquals(2, loaded.bars().length, "the bars themselves are kept");
@@ -309,12 +311,12 @@ class BarStatePersistenceTest {
         // Corrupt type/value in active_bar: the read fails closed to the first
         // stored bar with a log line, never crashing the load (ADR-004).
         BarState original = BarState.empty(3, 2).withAssignment(0, FIREBALL);
-        CompoundTag tag = BarStateSerializer.write(original);
+        CompoundTag tag = serializer.write(original, null);
         tag.putInt("active_bar", 5);
 
         BarState loaded;
         try (LogCapture logs = LogCapture.forLogger(BarStateSerializer.class)) {
-            loaded = BarStateSerializer.read(tag);
+            loaded = serializer.read(null, tag, null);
 
             assertEquals(HotbarRegistry.builtinBarId(0), loaded.activeBarId());
             assertEquals(2, loaded.bars().length, "the bars themselves are kept");
@@ -330,9 +332,9 @@ class BarStatePersistenceTest {
         // Inert preservation (ADR-011): the serializer never reads config, so a
         // state saved with more bars than a later-lowered ceiling keeps them all.
         BarState original = BarState.empty(2, 4).withAssignment(1, HEAL);
-        CompoundTag tag = BarStateSerializer.write(original);
+        CompoundTag tag = serializer.write(original, null);
 
-        BarState restored = BarStateSerializer.read(tag);
+        BarState restored = serializer.read(null, tag, null);
         assertEquals(4, restored.bars().length);
         assertEquals(HEAL, restored.bars()[0].assignment(1).abilityId());
     }
@@ -342,16 +344,16 @@ class BarStatePersistenceTest {
         // #77 AC 5 (load half): reading a save that predates a registration
         // appends the assignable bar with its registration id, sized like the
         // state's own bars; a non-assignable registration gets no state.
-        HotbarRegistry.register(new ResourceLocation("otherpack", "extra"),
+        HotbarRegistry.register(ResourceLocation.fromNamespaceAndPath("otherpack", "extra"),
                 "otherpack.bar.extra", true);
-        HotbarRegistry.register(new ResourceLocation("pseudocore", "curios"),
+        HotbarRegistry.register(ResourceLocation.fromNamespaceAndPath("pseudocore", "curios"),
                 "pseudocore.bar.curios", false);
 
-        CompoundTag tag = BarStateSerializer.write(BarState.empty(3, 2));
-        BarState loaded = BarStateSerializer.read(tag);
+        CompoundTag tag = serializer.write(BarState.empty(3, 2), null);
+        BarState loaded = serializer.read(null, tag, null);
 
         assertEquals(3, loaded.bars().length, "assignable registration appended");
-        assertEquals(new ResourceLocation("otherpack", "extra"),
+        assertEquals(ResourceLocation.fromNamespaceAndPath("otherpack", "extra"),
                 loaded.bars()[2].id());
         assertEquals(3, loaded.bars()[2].assignments().length, "sized like the state's own bars");
         assertTrue(loaded.bars()[2].assignment(0).isEmpty());
@@ -359,7 +361,7 @@ class BarStatePersistenceTest {
         assertEquals(HotbarRegistry.builtinBarId(0), loaded.activeBarId());
 
         // idempotent: a second read does not append again
-        BarState again = BarStateSerializer.read(tag);
+        BarState again = serializer.read(null, tag, null);
         assertEquals(3, again.bars().length);
     }
 
@@ -368,25 +370,25 @@ class BarStatePersistenceTest {
         // #77 AC 4: a stored bar whose registration is gone survives the load
         // untouched, and a *different* registrant gets fresh state rather than
         // inheriting the orphan's slots (identity inert-preservation).
-        ResourceLocation orphanId = new ResourceLocation("gone", "bar");
+        ResourceLocation orphanId = ResourceLocation.fromNamespaceAndPath("gone", "bar");
         BarState saved = new BarState(
                 new Bar[]{
                         Bar.empty(HotbarRegistry.builtinBarId(0), 3),
                         Bar.empty(orphanId, 3).withAssignment(1, FIREBALL)},
                 HotbarRegistry.builtinBarId(0), BarState.CURRENT_SCHEMA_VERSION,
                 new LoadoutPreset[0]);
-        CompoundTag tag = BarStateSerializer.write(saved);
+        CompoundTag tag = serializer.write(saved, null);
 
-        HotbarRegistry.register(new ResourceLocation("newcomer", "bar"),
+        HotbarRegistry.register(ResourceLocation.fromNamespaceAndPath("newcomer", "bar"),
                 "newcomer.bar", true);
-        BarState loaded = BarStateSerializer.read(tag);
+        BarState loaded = serializer.read(null, tag, null);
 
         assertEquals(3, loaded.bars().length);
         // orphan kept in place, data intact
         assertEquals(orphanId, loaded.bars()[1].id());
         assertEquals(FIREBALL, loaded.bars()[1].assignment(1).abilityId());
         // newcomer appended with fresh empty state - no remapping happened
-        assertEquals(new ResourceLocation("newcomer", "bar"),
+        assertEquals(ResourceLocation.fromNamespaceAndPath("newcomer", "bar"),
                 loaded.bars()[2].id());
         assertTrue(loaded.bars()[2].assignment(1).isEmpty());
     }
@@ -406,7 +408,7 @@ class BarStatePersistenceTest {
         bar.putString("slot_0", FIREBALL.toString());
         v3.put("bar_0", bar);
 
-        BarState loaded = BarStateSerializer.read(v3);
+        BarState loaded = serializer.read(null, v3, null);
 
         assertEquals(BarState.CURRENT_SCHEMA_VERSION, loaded.schemaVersion(),
                 "v3 must upgrade to the current schema in memory");
@@ -429,13 +431,13 @@ class BarStatePersistenceTest {
                 .withPresets(new LoadoutPreset[]{
                         new LoadoutPreset("pvp", HotbarRegistry.builtinBarId(0), row)});
 
-        CompoundTag tag = BarStateSerializer.write(original);
+        CompoundTag tag = serializer.write(original, null);
         assertEquals(4, tag.getInt("schema_version"));
         assertEquals("fire", tag.getCompound("bar_0").getString("mode_0"), "mode rides mode_i");
         assertEquals(1, tag.getInt("preset_count"));
         assertEquals("pvp", tag.getCompound("preset_0").getString("name"));
 
-        BarState restored = BarStateSerializer.read(tag);
+        BarState restored = serializer.read(null, tag, null);
 
         SlotAssignment[] back = restored.assignmentsOf(HotbarRegistry.builtinBarId(0));
         assertEquals("fire", back[0].mode());

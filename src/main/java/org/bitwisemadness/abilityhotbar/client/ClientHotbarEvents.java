@@ -1,9 +1,9 @@
 package org.bitwisemadness.abilityhotbar.client;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import org.bitwisemadness.abilityhotbar.AbilityHotbar;
 import org.bitwisemadness.abilityhotbar.compat.CoreMasteryCompat;
 
@@ -14,7 +14,7 @@ import org.bitwisemadness.abilityhotbar.compat.CoreMasteryCompat;
  * <p>Registered for the physical client only, so the server never touches
  * {@link ClientBarState} or the snapshot's client-side copy.</p>
  */
-@Mod.EventBusSubscriber(modid = AbilityHotbar.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
+@EventBusSubscriber(modid = AbilityHotbar.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
 public final class ClientHotbarEvents {
 
     private ClientHotbarEvents() {

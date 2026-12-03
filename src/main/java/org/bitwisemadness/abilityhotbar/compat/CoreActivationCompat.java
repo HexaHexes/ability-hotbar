@@ -2,11 +2,11 @@ package org.bitwisemadness.abilityhotbar.compat;
 
 import java.util.UUID;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.fml.ModList;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.bitwisemadness.abilitycore.api.ActivationSource;
 import org.bitwisemadness.abilitycore.sync.ActivateAbilityPayload;
 import org.bitwisemadness.abilitycore.sync.ReleaseAbilityPayload;
-import org.bitwisemadness.abilityhotbar.network.HotbarNetwork;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -54,7 +54,7 @@ public final class CoreActivationCompat {
      */
     public static void activate(ResourceLocation abilityId, ActivationSource source, int slot,
             @Nullable UUID target, @Nullable String mode) {
-        HotbarNetwork.CHANNEL.sendToServer(
+        PacketDistributor.sendToServer(
                 payload(abilityId, source, slot, System.currentTimeMillis(), target, mode));
     }
 
@@ -73,7 +73,7 @@ public final class CoreActivationCompat {
      */
     public static void release(ResourceLocation abilityId, ActivationSource source, int slot,
             @Nullable String mode) {
-        HotbarNetwork.CHANNEL.sendToServer(
+        PacketDistributor.sendToServer(
                 releasePayload(abilityId, source, slot, System.currentTimeMillis(), mode));
     }
 

@@ -9,7 +9,6 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import net.minecraftforge.common.ForgeConfigSpec;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -22,18 +21,12 @@ import org.junit.jupiter.api.Test;
  * set {@code maxBars = 3}, reasonably expected three bars, and met the pack's
  * registered bars instead - the behavior was correct, the promise was not.
  *
- * <p>The comment half reads the live {@link ForgeConfigSpec.ValueSpec}
+ * <p>The comment half reads the live {@link org.neoforged.neoforge.common.ModConfigSpec.ValueSpec}
  * (the exact string the TOML writer emits), never the source text.</p>
  */
 class ConfigCeilingScopeTest {
 
     private static final String MAX_BARS_LABEL = "ability_hotbar.configuration.maxBars";
-
-    /** The spec entry for a value: the exact object the TOML writer reads. */
-    private static ForgeConfigSpec.ValueSpec specOf(ForgeConfigSpec spec,
-            ForgeConfigSpec.ConfigValue<?> value) {
-        return spec.get(value.getPath());
-    }
 
     private static JsonObject loadLang() {
         try (InputStream in = ConfigCeilingScopeTest.class
@@ -49,7 +42,7 @@ class ConfigCeilingScopeTest {
 
     @Test
     void maxBarsTomlCommentScopesItselfToBuiltInBars() {
-        String comment = specOf(HotbarServerConfig.SPEC, HotbarServerConfig.MAX_HOTBAR_COUNT).getComment();
+        String comment = HotbarServerConfig.MAX_HOTBAR_COUNT.getSpec().getComment();
         assertTrue(comment.contains("built-in"),
                 "the server ceiling's TOML comment must say built-in, not all bars: " + comment);
         assertTrue(comment.contains("registered"),
@@ -71,7 +64,7 @@ class ConfigCeilingScopeTest {
 
     @Test
     void hotbarCountTomlCommentNamesTheRegisteredTail() {
-        String comment = specOf(HotbarClientConfig.SPEC, HotbarClientConfig.HOTBAR_COUNT).getComment();
+        String comment = HotbarClientConfig.HOTBAR_COUNT.getSpec().getComment();
         assertTrue(comment.contains("Built-in"),
                 "the client preference's TOML comment must scope to built-in bars: " + comment);
         assertTrue(comment.contains("registered"),

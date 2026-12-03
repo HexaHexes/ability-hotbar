@@ -1,12 +1,15 @@
 package org.bitwisemadness.abilityhotbar.network;
 
+import io.netty.buffer.ByteBuf;
 import java.util.Optional;
-import java.util.function.Supplier;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.bitwisemadness.abilitycore.api.AbilityUnlocks;
+import org.bitwisemadness.abilityhotbar.AbilityHotbar;
 import org.bitwisemadness.abilityhotbar.UnlockRule;
 import org.bitwisemadness.abilityhotbar.state.BarAssignments;
 import org.bitwisemadness.abilityhotbar.state.BarState;
@@ -32,30 +35,34 @@ import org.bitwisemadness.abilityhotbar.state.BarStateAttachments;
  * @param abilityId   the requested ability id, blank to clear the slot
  * @param barId       the requested target bar
  */
-public record AssignAbilityPayload(int slot, String abilityId, ResourceLocation barId) {
+public record AssignAbilityPayload(int slot, String abilityId, ResourceLocation barId)
+        implements CustomPacketPayload {
 
-    /** Writes the wire form: record order, field for field. */
-    public void encode(FriendlyByteBuf buf) {
-        buf.writeVarInt(slot());
-        buf.writeUtf(abilityId());
-        buf.writeResourceLocation(barId());
-    }
+    public static final Type<AssignAbilityPayload> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(AbilityHotbar.MOD_ID, "assign_ability"));
 
-    /** Reads what {@link #encode} wrote. */
-    public static AssignAbilityPayload decode(FriendlyByteBuf buf) {
-        return new AssignAbilityPayload(buf.readVarInt(), buf.readUtf(), buf.readResourceLocation());
+    public static final StreamCodec<ByteBuf, AssignAbilityPayload> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, AssignAbilityPayload::slot,
+            ByteBufCodecs.STRING_UTF8, AssignAbilityPayload::abilityId,
+            ResourceLocation.STREAM_CODEC, AssignAbilityPayload::barId,
+            AssignAbilityPayload::new
+    );
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 
     /**
-     * Handler (server thread via consumerMainThread).
+     * Server handler: the unlock gate (ability-hotbar#135), then resolve,
+     * then always echo the authoritative state. A proven-unlearned ability
+     * never lands in a slot (crafted payloads included); unknown answers
+     * pass through - core's rule, never a guess.
      */
-    public static void handle(AssignAbilityPayload payload,
-            Supplier<NetworkEvent.Context> context) {
-        ServerPlayer player = context.get().getSender();
-        if (player == null) {
-            return; // serverbound receipt with no sender: nothing to resolve
-        }
-BarState current = BarStateAttachments.data(player);
+    public static void handle(AssignAbilityPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                BarState current = player.getData(BarStateAttachments.BAR_STATE);
                 ResourceLocation abilityId = ResourceLocation.tryParse(payload.abilityId());
                 Optional<BarState> next = abilityId == null
                         || !UnlockRule.provenUnlearned(
@@ -66,5 +73,7 @@ BarState current = BarStateAttachments.data(player);
                 next.ifPresentOrElse(
                         applied -> BarStateSync.acceptAssignment(player, applied),
                         () -> BarStateSync.sendSnapshot(player));
+            }
+        });
     }
 }

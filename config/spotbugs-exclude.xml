@@ -29,11 +29,7 @@
      FriendlyByteBuf's fluent write methods advance the write index through
      ByteBufUtil static helpers, which the receiver-based side-effect analysis
      cannot attribute, so buffer writes read as pure. Chaining the fluent
-     calls does not clear it (the tail call is still reported). The wire
-     codecs live with their model on every line - neoforge declares the
-     STREAM_CODECs in the state classes, and the forge line's manual
-     FriendlyByteBuf encoders sit beside them - so the state package joins
-     the network one in the forge 1.20.1 line's layout.
+     calls does not clear it (the tail call is still reported).
 
   Scope rule: these patterns only, and each entry needs an issue-first
   decision - this file must never become a dumping ground. Everything else
@@ -54,6 +50,6 @@
     </Match>
     <Match>
         <Bug pattern="RV_RETURN_VALUE_IGNORED_NO_SIDE_EFFECT"/>
-        <Class name="~org\.bitwisemadness\..*\.(network|net|state)\..*"/>
+        <Class name="~org\.bitwisemadness\..*\.(network|net)\..*"/>
     </Match>
 </FindBugsFilter>

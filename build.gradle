@@ -2,10 +2,9 @@ plugins {
     id 'java-library'
     id 'checkstyle'
     id 'maven-publish'
-    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'net.neoforged.moddev' version '2.0.148'
     id 'com.github.spotbugs' version '6.5.13'
     id 'com.diffplug.spotless' version '8.10.4'
-    id 'org.spongepowered.mixin' version '0.7.38'
 }
 
 version = mod_version
@@ -13,18 +12,18 @@ group = mod_group_id
 
 base {
     // The loader-line jar name (agents/AGENTS.md): the jar is
-    // <mod_id>-<loader_id>-<mc_version>-<version>.jar, and release.yml derives
+    // <mod_id>-neoforge-<mc_version>-<version>.jar, and release.yml derives
     // the same line from gradle.properties for the release tag.
-    archivesName = mod_id + '-' + loader_id + '-' + minecraft_version
+    archivesName = mod_id + '-neoforge-' + minecraft_version
 }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(17)
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
 }
 
-// Game tests compile against main but are never part of it, so the jar cannot
-// ship them. Declared before the minecraft block because the runs' mods
-// configuration joins it.
+// Game tests live in their own source set: they compile against main, and are
+// deliberately NOT part of sourceSets.main - so none of it is packaged into the
+// released jar. Declared before neoForge because the mods block below joins it.
 sourceSets {
     gametest {
         compileClasspath += sourceSets.main.output + configurations.compileClasspath
@@ -39,60 +38,47 @@ sourceSets {
     }
 }
 
-minecraft {
-    mappings channel: mapping_channel, version: mapping_version
-    copyIdeResources = true
+neoForge {
+    version = project.neo_version
 
     runs {
-        configureEach {
-            workingDirectory project.file('run')
-
-            property 'forge.logging.markers', 'REGISTRIES'
-            property 'forge.logging.console.level', 'debug'
-
-            // Mixin refmaps are keyed to SRG; without these the refmap
-            // resolves to SRG names in the official-mapped dev runtime and
-            // injections miss their targets.
-            property 'mixin.env.remapRefMap', 'true'
-            property 'mixin.env.refMapRemappingFile',
-                    "${project.buildDir}/createSrgToMcp/output.srg"
-
-            mods {
-                "${mod_id}" {
-                    source sourceSets.main
-                    // Joined so @GameTestHolder is discovered in dev runs;
-                    // still not jarred.
-                    source sourceSets.gametest
-                }
-            }
-        }
-
         client {
-            // Dev launch; configureEach above supplies the shared run setup.
+            client()
         }
 
         server {
-            args '--nogui'
+            server()
+            programArgument '--nogui'
         }
 
-        // Headless test runner. Forge's GameTestServer Main runs every
-        // registered @GameTest and exits - no window, no live instance. The
-        // namespace property scopes vanilla's GameTest gate to this mod.
+        // Headless test runner. NeoForge's patched server Main boots a
+        // GameTestServer that runs every registered @GameTest and exits - no
+        // window, no live instance. This is the only verification gate.
         gameTestServer {
-            property 'forge.enabledGameTestNamespaces', mod_id
+            type = "gameTestServer"
+            gameDirectory = project.layout.projectDirectory.dir('run')
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+            // The gametest source set joins the mod for the dev runs so
+            // @GameTestHolder is discovered from FML's scan data. It is still
+            // not in the jar - the jar only packages sourceSets.main.
+            sourceSet sourceSets.gametest
         }
     }
 }
 
 // Expand the ${...} placeholders in src/main/templates into the real
-// mods.toml at build time, so mod identity is edited in one place
+// neoforge.mods.toml at build time, so mod identity is edited in one place
 // (gradle.properties) rather than duplicated in the toml.
 def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
     def replaceProperties = [
             minecraft_version      : minecraft_version,
             minecraft_version_range: minecraft_version_range,
-            forge_version          : forge_version,
-            forge_version_range    : forge_version_range,
+            neo_version            : neo_version,
             loader_version_range   : loader_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
@@ -106,8 +92,10 @@ def generateModMetadata = tasks.register('generateModMetadata', ProcessResources
     from 'src/main/templates'
     into layout.buildDirectory.dir('generated/sources/modMetadata')
 }
-// Passing the provider as a source dir also wires the generation order.
+// Feed the generated metadata in as a resource dir; passing the task provider
+// wires the dependency so the toml is generated before resources are processed.
 sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
@@ -126,90 +114,35 @@ repositories {
         }
     }
     mavenCentral()
-    // SpongePowered - Mixin itself (compile-time only; Forge ships it at
-    // runtime) and its annotation processor for refmap generation.
-    maven {
-        name = 'SpongePowered'
-        url = 'https://repo.spongepowered.org/repository/maven-public/'
-        content { includeGroup 'org.spongepowered' }
-    }
 }
 
 dependencies {
-    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-
     // Shared ability contracts from the core repo (GitHub Packages). compileOnly
-    // for main (the mod is resolved at runtime by Forge as a separate mod,
+    // for main (the mod is resolved at runtime by NeoForge as a separate mod,
     // never bundled); the JUnit suite additionally needs it at test runtime.
-    // The forge-line pin: core's forge-1.20.1 line (its own coordinate scheme,
-    // template#126) at the version the neoforge line's floor semantics were
-    // ported against (the 1.1.1 line carries every capability the pane and
-    // the payloads consume).
-    def abilityCore = 'org.bitwisemadness.abilitycore:ability_core:forge-1.20.1-1.1.1-alpha.05'
+    // alpha.02: ModeContract's slot-scoped read (core#133) - a mode cycle
+    // stores its own slot's mode; older cores have no such method.
+    // alpha.09: ActivationType.NONE - the pane omits activation for a
+    // passive and the informational gate lets it slot anywhere.
+    def abilityCore = 'org.bitwisemadness.abilitycore:ability_core:1.1.0-alpha.17'
     compileOnly abilityCore
     testImplementation abilityCore
 
     testImplementation platform('org.junit:junit-bom:5.10.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'
-    // Compile-time too: the suite's session listener (vanilla bootstrap for
-    // this line) implements the launcher's ServiceLoader interface.
-    testImplementation 'org.junit.platform:junit-platform-launcher'
-
-    // Forge ships Mixin at runtime; compile against it and run only the
-    // processor for annotation processing / refmap generation.
-    compileOnly 'org.spongepowered:mixin:0.8.5'
-    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 test {
     useJUnitPlatform()
 }
 
-// Mixin refmap generation and config registration: ability_hotbar.mixins.json
-// is declared on both loader lines so a future mixin applies identically -
-// the neoforge line declares it through its mods.toml [[mixins]] entry, this
-// is forge's declaration path (the jar manifest's MixinConfigs covers
-// production builds).
-mixin {
-    add sourceSets.main, "ability_hotbar.refmap.json"
-    config "ability_hotbar.mixins.json"
-}
-
 // --- GameTest harness -------------------------------------------------------
-
-// Stage the structure fixtures where vanilla looks for them: the gametest
-// template fallback reads <gameDir>/gameteststructures/<name>.snbt
-// (StructureUtils), and the gametest source set's datapack roots are not
-// reliably part of the server's structure manager under ForgeGradle dev runs.
-tasks.register('prepareGametestStructures', Sync) {
-    from 'src/gametest/gameteststructures'
-    into 'run/gameteststructures'
-}
 
 // Grade the run on the log summary, not the exit code: the GameTestServer prints
 // "All N required tests passed :)" when every required test succeeds. Keep
 // expectedTests in sync with the @GameTest methods in src/gametest.
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
-    dependsOn 'prepareGametestStructures'
-
-    // Keep the world, drop only this line's residue: the gametest flips
-    // server config through the in-memory spec, and a stale value from a
-    // prior run breaks the next run's defaults. The world seed (and the
-    // structure chunks vanilla force-loads) persist, so local reruns keep
-    // the same grid position instead of gambling on a new random one each
-    // time. CI always starts from a fresh world.
-    doFirst {
-        delete 'run/world/serverconfig/ability_hotbar-server.toml'
-        delete 'run/world/entities'
-    }
-
-    // Vanilla places test structures at a random far position and a test only
-    // starts once every structure chunk is entity-ticking; on a first run at
-    // an unlucky position that can stall forever. Fail fast instead of
-    // hanging for hours - rerun with a fresh world (delete run/world) to
-    // roll a new position.
-    timeout = java.time.Duration.ofMinutes(10)
-
     def expectedTests = 5
     doLast {
         def log = file('run/logs/latest.log')
@@ -239,13 +172,6 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
     }
 }
 
-// The published jar must be the reobfuscated one consumers install, not the
-// dev jar, so the publication points at the jar task and reobfJar rewrites it
-// in place first.
-tasks.named('jar', Jar).configure {
-    finalizedBy 'reobfJar'
-}
-
 // --- Publishing -------------------------------------------------------------
 
 // Every repo in the org publishes its artifact to the org's GitHub Packages
@@ -257,7 +183,7 @@ tasks.named('jar', Jar).configure {
 publishing {
     publications {
         register('mavenJava', MavenPublication) {
-            artifact jar
+            from components.java
             artifactId = mod_id
             // Maven coordinates mirror the release tag shape, per the
             // coordinate ruling (neoforge-mod-template #126): both loader
@@ -311,7 +237,7 @@ spotbugsMain {
 }
 
 checkstyle {
-    toolVersion = '10.21.0'
+    toolVersion = '14.4.0'
     configFile = file('config/checkstyle/checkstyle.xml')
     maxWarnings = 0
 }

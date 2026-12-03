@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 class MenuLabelsTest {
 
     private static final ResourceLocation CATEGORY =
-            new ResourceLocation("tensura", "magic");
+            ResourceLocation.fromNamespaceAndPath("tensura", "magic");
 
     @Test
     void conventionKeysStayValidTranslationIds() {
@@ -25,7 +25,7 @@ class MenuLabelsTest {
                 "namespace and path joined with dots");
         assertEquals("ability_hotbar.category.tensura.skill.mastery",
                 MenuLabels.categoryKey(
-                        new ResourceLocation("tensura", "skill/mastery")),
+                        ResourceLocation.fromNamespaceAndPath("tensura", "skill/mastery")),
                 "path separators become dots");
         assertEquals("ability_hotbar.tag.type.unique", MenuLabels.tagKey("type:unique"),
                 "tag separators become dots");

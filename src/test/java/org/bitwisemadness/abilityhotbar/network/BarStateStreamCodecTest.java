@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import org.bitwisemadness.abilityhotbar.registry.HotbarRegistry;
 import org.bitwisemadness.abilityhotbar.state.Bar;
@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
 class BarStateStreamCodecTest {
 
     private static final ResourceLocation CURIOS =
-            new ResourceLocation("pseudocore", "curios");
+            ResourceLocation.fromNamespaceAndPath("pseudocore", "curios");
 
     /** The seeding fixture registers a bar; keep the static registry clean. */
     @BeforeEach
@@ -33,10 +33,10 @@ class BarStateStreamCodecTest {
     }
 
     private static BarState roundTrip(BarState state) {
-        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        ByteBuf buf = Unpooled.buffer();
         try {
-            state.encode(buf);
-            BarState decoded = BarState.decode(buf);
+            BarState.STREAM_CODEC.encode(buf, state);
+            BarState decoded = BarState.STREAM_CODEC.decode(buf);
             assertFalse(buf.isReadable(), "codec must consume the whole buffer");
             return decoded;
         } finally {
@@ -47,8 +47,8 @@ class BarStateStreamCodecTest {
     @Test
     void roundTripsAssignmentsSelectionAndSchema() {
         BarState original = BarState.empty(4)
-                .withAssignment(0, new ResourceLocation("tensura", "fireball"))
-                .withAssignment(3, new ResourceLocation("iss", "magic_missile"))
+                .withAssignment(0, ResourceLocation.fromNamespaceAndPath("tensura", "fireball"))
+                .withAssignment(3, ResourceLocation.fromNamespaceAndPath("iss", "magic_missile"))
                 .withSelectedSlot(2);
 
         BarState decoded = roundTrip(original);
@@ -87,7 +87,7 @@ class BarStateStreamCodecTest {
                 stored = bar;
             }
         }        assertTrue(stored != null, "the content-owned bar itself crosses the wire");
-        assertEquals(new ResourceLocation("pseudocore_curios", "press"),
+        assertEquals(ResourceLocation.fromNamespaceAndPath("pseudocore_curios", "press"),
                 stored.assignment(2).abilityId(), "the seeded cell survives the snapshot");
     }
 
@@ -97,10 +97,10 @@ class BarStateStreamCodecTest {
         // and the active bar id must all survive the wire (ADR-011/012; both
         // sides ship together).
         BarState original = BarState.empty(3, 3)
-                .withAssignment(0, new ResourceLocation("tensura", "fireball"))
+                .withAssignment(0, ResourceLocation.fromNamespaceAndPath("tensura", "fireball"))
                 .withSelectedSlot(2)
                 .withActiveBar(HotbarRegistry.builtinBarId(1))
-                .withAssignment(2, new ResourceLocation("iss", "magic_missile"))
+                .withAssignment(2, ResourceLocation.fromNamespaceAndPath("iss", "magic_missile"))
                 .withSelectedSlot(1);
 
         BarState decoded = roundTrip(original);
@@ -114,10 +114,10 @@ class BarStateStreamCodecTest {
         assertEquals(HotbarRegistry.builtinBarId(2), decoded.bars()[2].id());
         // Active-bar view targets bar 1.
         assertEquals(1, decoded.selectedSlot());
-        assertEquals(new ResourceLocation("iss", "magic_missile"),
+        assertEquals(ResourceLocation.fromNamespaceAndPath("iss", "magic_missile"),
                 decoded.assignment(2).abilityId());
         // Bar 0 kept its own slot and selection.
-        assertEquals(new ResourceLocation("tensura", "fireball"),
+        assertEquals(ResourceLocation.fromNamespaceAndPath("tensura", "fireball"),
                 decoded.bars()[0].assignment(0).abilityId());
         assertEquals(2, decoded.bars()[0].selectedSlot());
         // Bar 2 is untouched by the others.

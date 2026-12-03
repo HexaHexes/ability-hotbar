@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 class MenuStylesTest {
 
     private static final ResourceLocation CUSTOM =
-            new ResourceLocation("otherpack", "neon_menu");
+            ResourceLocation.fromNamespaceAndPath("otherpack", "neon_menu");
 
     @AfterEach
     void isolate() {

@@ -27,12 +27,12 @@ import org.junit.jupiter.api.Test;
 class ContentBarRegistrationTest {
 
     private static final ResourceLocation BAR =
-            new ResourceLocation("otherpack", "content");
+            ResourceLocation.fromNamespaceAndPath("otherpack", "content");
     private static final String NAME = "otherpack.bar.content";
     private static final ResourceLocation STYLE =
-            new ResourceLocation("otherpack", "branded");
+            ResourceLocation.fromNamespaceAndPath("otherpack", "branded");
     private static final BarTextures STYLE_TEXTURES = new BarTextures(
-            new ResourceLocation("otherpack", "gui/sprites/branded/background"),
+            ResourceLocation.fromNamespaceAndPath("otherpack", "gui/sprites/branded/background"),
             null);
 
     @BeforeEach
@@ -73,7 +73,7 @@ class ContentBarRegistrationTest {
         HotbarRegistry.reset();
         IllegalArgumentException unknown = assertThrows(IllegalArgumentException.class,
                 () -> HotbarContentProviders.registerContentBar(BAR, NAME,
-                        new ResourceLocation("otherpack", "nope")));
+                        ResourceLocation.fromNamespaceAndPath("otherpack", "nope")));
         assertTrue(unknown.getMessage().contains("nope"), unknown.getMessage());
         assertTrue(unknown.getMessage().contains(BAR.toString()), unknown.getMessage());
         assertTrue(HotbarRegistry.get(BAR).isEmpty(), "nothing registers on a failed lookup");
@@ -82,7 +82,7 @@ class ContentBarRegistrationTest {
     @Test
     void texturesRideTheContract() {
         var custom = new BarTextures(
-                new ResourceLocation("otherpack", "gui/sprites/content/background"),
+                ResourceLocation.fromNamespaceAndPath("otherpack", "gui/sprites/content/background"),
                 null);
         HotbarContentProviders.registerContentBar(BAR, NAME, custom);
         assertEquals(custom, HotbarRegistry.get(BAR).orElseThrow().textures());
@@ -94,7 +94,7 @@ class ContentBarRegistrationTest {
         IllegalStateException conflict = assertThrows(IllegalStateException.class,
                 () -> HotbarContentProviders.registerContentBar(BAR, NAME,
                         new BarTextures(null,
-                                new ResourceLocation("otherpack",
+                                ResourceLocation.fromNamespaceAndPath("otherpack",
                                         "gui/sprites/content/selection"))));
         assertTrue(conflict.getMessage().contains(BAR.toString()),
                 "contract conflicts carry the bar id: " + conflict.getMessage());

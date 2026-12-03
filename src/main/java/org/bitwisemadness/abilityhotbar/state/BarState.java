@@ -3,10 +3,12 @@ package org.bitwisemadness.abilityhotbar.state;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import org.bitwisemadness.abilityhotbar.registry.HotbarRegistration;
 import org.bitwisemadness.abilityhotbar.registry.HotbarRegistry;
@@ -55,38 +57,13 @@ public record BarState(Bar[] bars, ResourceLocation activeBarId, int schemaVersi
     ).apply(instance, BarState::fromParts));
 
     /** Network codec for snapshot/delta sync (ADR-003). */
-    /** Writes the state: bars (varint count), active bar id, schema version, presets. */
-    public void encode(FriendlyByteBuf buf) {
-        Bar[] bars = bars();
-        buf.writeVarInt(bars.length);
-        for (Bar bar : bars) {
-            Bar.encode(buf, bar);
-        }
-        buf.writeResourceLocation(activeBarId());
-        buf.writeVarInt(schemaVersion());
-        LoadoutPreset[] presets = presets();
-        buf.writeVarInt(presets.length);
-        for (LoadoutPreset preset : presets) {
-            LoadoutPreset.encode(buf, preset);
-        }
-    }
-
-    /** Reads what {@link #encode} wrote. */
-    public static BarState decode(FriendlyByteBuf buf) {
-        int barCount = buf.readVarInt();
-        Bar[] bars = new Bar[barCount];
-        for (int i = 0; i < barCount; i++) {
-            bars[i] = Bar.decode(buf);
-        }
-        ResourceLocation activeBarId = buf.readResourceLocation();
-        int schemaVersion = buf.readVarInt();
-        int presetCount = buf.readVarInt();
-        LoadoutPreset[] presets = new LoadoutPreset[presetCount];
-        for (int i = 0; i < presetCount; i++) {
-            presets[i] = LoadoutPreset.decode(buf);
-        }
-        return BarState.fromParts(Arrays.asList(bars), activeBarId, schemaVersion, Arrays.asList(presets));
-    }
+    public static final StreamCodec<ByteBuf, BarState> STREAM_CODEC = StreamCodec.composite(
+            Bar.STREAM_CODEC.apply(ByteBufCodecs.list()), BarState::barsList,
+            ResourceLocation.STREAM_CODEC, BarState::activeBarId,
+            ByteBufCodecs.VAR_INT, BarState::schemaVersion,
+            LoadoutPreset.STREAM_CODEC.apply(ByteBufCodecs.list()), BarState::presetsList,
+            BarState::fromParts
+    );
 
     /** Codec adapter: List -> array. */
     private static List<Bar> barsList(BarState state) {

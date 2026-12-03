@@ -1,6 +1,6 @@
 package org.bitwisemadness.abilityhotbar.compat;
 
-import net.minecraftforge.common.MinecraftForge;
+import net.neoforged.neoforge.common.NeoForge;
 import org.bitwisemadness.abilitycore.sync.AbilitySyncNeededEvent;
 import org.bitwisemadness.abilityhotbar.network.BarStateSync;
 
@@ -20,7 +20,7 @@ public final class CoreSyncCompat {
 
     /** Subscribes the snapshot sender to core's lifecycle sync signal. */
     public static void register() {
-        MinecraftForge.EVENT_BUS.addListener(CoreSyncCompat::onSyncNeeded);
+        NeoForge.EVENT_BUS.addListener(CoreSyncCompat::onSyncNeeded);
     }
 
     private static void onSyncNeeded(AbilitySyncNeededEvent event) {

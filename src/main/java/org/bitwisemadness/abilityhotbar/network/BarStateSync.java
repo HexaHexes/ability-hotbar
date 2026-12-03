@@ -5,7 +5,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.bitwisemadness.abilitycore.api.AbilityModes;
 import org.bitwisemadness.abilitycore.api.ModeContract;
 import org.bitwisemadness.abilitycore.config.ConfigDiagnostics;
@@ -69,11 +69,11 @@ public final class BarStateSync {
 
     /** Sends the player's current bar state to their client (unlock-reconciled first). */
     public static void sendSnapshot(ServerPlayer player) {
-        BarState current = BarStateAttachments.data(player);
+        BarState current = player.getData(BarStateAttachments.BAR_STATE);
         BarState effective = paddedToCeiling(UnlockReconciler.reconcile(player, current)
                 .orElse(current));
         if (effective != current) {
-            BarStateAttachments.set(player, effective);
+            player.setData(BarStateAttachments.BAR_STATE, effective);
         }
         send(player, effective);
     }
@@ -94,14 +94,13 @@ public final class BarStateSync {
     }
 
     private static void persistAndEcho(ServerPlayer player, BarState effective) {
-        BarStateAttachments.set(player, effective);
+        player.setData(BarStateAttachments.BAR_STATE, effective);
         send(player, effective);
     }
 
     /** The wire copy: the persisted state with every fillable mode projected. */
     private static void send(ServerPlayer player, BarState effective) {
-        HotbarNetwork.CHANNEL.send(
-                PacketDistributor.PLAYER.with(() -> player), new BarStateSnapshotPayload(
+        PacketDistributor.sendToPlayer(player, new BarStateSnapshotPayload(
                 hydrated(effective, id -> ModeContract.currentMode(player, id))));
     }
 

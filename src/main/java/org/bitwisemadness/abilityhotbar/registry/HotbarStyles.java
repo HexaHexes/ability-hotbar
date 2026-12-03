@@ -150,7 +150,7 @@ public final class HotbarStyles {
 
     private static Optional<ResourceLocation> parse(String styleId) {
         try {
-            return Optional.of(new ResourceLocation(styleId));
+            return Optional.of(ResourceLocation.parse(styleId));
         } catch (RuntimeException e) {
             LOGGER.debug("Malformed style id '{}' in the bar preference", styleId);
             return Optional.empty();

@@ -19,11 +19,11 @@ import org.junit.jupiter.api.Test;
 class SlotModeLabelTest {
 
     private static final ResourceLocation MULTI =
-            new ResourceLocation("label_test", "multi");
+            ResourceLocation.fromNamespaceAndPath("label_test", "multi");
     private static final ResourceLocation SINGLE =
-            new ResourceLocation("label_test", "single");
+            ResourceLocation.fromNamespaceAndPath("label_test", "single");
     private static final ResourceLocation UNDECLARED =
-            new ResourceLocation("label_test", "undeclared");
+            ResourceLocation.fromNamespaceAndPath("label_test", "undeclared");
 
     @BeforeAll
     static void declareModes() {

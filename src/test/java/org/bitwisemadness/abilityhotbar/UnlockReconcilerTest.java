@@ -24,15 +24,15 @@ import org.junit.jupiter.api.Test;
 class UnlockReconcilerTest {
 
     private static final ResourceLocation BAR0 =
-            new ResourceLocation("tensura", "bar_0");
+            ResourceLocation.fromNamespaceAndPath("tensura", "bar_0");
     private static final ResourceLocation BAR1 =
-            new ResourceLocation("tensura", "bar_1");
+            ResourceLocation.fromNamespaceAndPath("tensura", "bar_1");
     private static final ResourceLocation LEARNED =
-            new ResourceLocation("tensura", "learned_skill");
+            ResourceLocation.fromNamespaceAndPath("tensura", "learned_skill");
     private static final ResourceLocation UNLEARNED =
-            new ResourceLocation("tensura", "unlearned_skill");
+            ResourceLocation.fromNamespaceAndPath("tensura", "unlearned_skill");
     private static final ResourceLocation UNKNOWN =
-            new ResourceLocation("tensura", "undeclared_skill");
+            ResourceLocation.fromNamespaceAndPath("tensura", "undeclared_skill");
 
     @AfterEach
     void isolate() {
