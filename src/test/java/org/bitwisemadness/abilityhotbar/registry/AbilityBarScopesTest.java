@@ -24,13 +24,13 @@ import org.junit.jupiter.api.Test;
 class AbilityBarScopesTest {
 
     private static final ResourceLocation PRESS =
-            new ResourceLocation("pseudocore_curios", "press");
+            ResourceLocation.fromNamespaceAndPath("pseudocore_curios", "press");
     private static final ResourceLocation OTHER_VERB =
-            new ResourceLocation("pseudocore_curios", "other");
+            ResourceLocation.fromNamespaceAndPath("pseudocore_curios", "other");
     private static final ResourceLocation CURIOS =
-            new ResourceLocation("pseudocore", "curios");
+            ResourceLocation.fromNamespaceAndPath("pseudocore", "curios");
     private static final ResourceLocation EXTRA =
-            new ResourceLocation("otherpack", "extra");
+            ResourceLocation.fromNamespaceAndPath("otherpack", "extra");
 
     @BeforeEach
     @AfterEach

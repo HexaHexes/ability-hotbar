@@ -37,17 +37,17 @@ import org.junit.jupiter.api.Test;
 class SlotRenderTest {
 
     private static final ResourceLocation FIREBALL =
-            new ResourceLocation("tensura", "fireball");
+            ResourceLocation.fromNamespaceAndPath("tensura", "fireball");
     private static final ResourceLocation GHOST =
-            new ResourceLocation("tensura", "ghost_missing");
+            ResourceLocation.fromNamespaceAndPath("tensura", "ghost_missing");
     private static final ResourceLocation ICON =
-            new ResourceLocation("tensura", "textures/icons/fireball.png");
+            ResourceLocation.fromNamespaceAndPath("tensura", "textures/icons/fireball.png");
     private static final ResourceLocation CURIOS =
-            new ResourceLocation("pseudocore", "curios");
+            ResourceLocation.fromNamespaceAndPath("pseudocore", "curios");
 
     private static AbilityDefinition definition(ResourceLocation icon, ResourceCost cost) {
         return new AbilityDefinition("tensura.skill.x", icon,
-                new ResourceLocation("tensura", "skill"),
+                ResourceLocation.fromNamespaceAndPath("tensura", "skill"),
                 ActivationType.INSTANT,
                 cost == null ? java.util.List.of() : java.util.List.of(cost),
                 ConsumptionStrategies.ALL, AmountResolvers.STATIC,
@@ -101,7 +101,7 @@ class SlotRenderTest {
         // hotbar#217: the documented order (core#62) - a declared provider's
         // answer wins; a provider answering null falls to the static icon.
         ResourceLocation provided =
-                new ResourceLocation("tensura", "textures/icons/provided.png");
+                ResourceLocation.fromNamespaceAndPath("tensura", "textures/icons/provided.png");
         AbilityDefinition def = definition(ICON, null);
         BarState state = BarState.empty(1).withAssignment(0, FIREBALL);
 
@@ -213,7 +213,7 @@ class SlotRenderTest {
         BarState state = SeededAssignments.seed(seeded, CURIOS, 2, "pseudocore_curios:press")
                 .withActiveBar(CURIOS);
         Map<ResourceLocation, AbilityAvailability> table = Map.of(
-                new ResourceLocation("pseudocore_curios", "press"),
+                ResourceLocation.fromNamespaceAndPath("pseudocore_curios", "press"),
                 new AbilityAvailability(Metric.known(0.5), Metric.unknown(),
                         AvailabilityState.unavailable("cooldown")));
 
@@ -316,7 +316,7 @@ class SlotRenderTest {
         // bar for it: the view is empty, so the layer's renderCount guard draws
         // nothing rather than falling back to another bar's slots.
         BarState state = BarState.empty(3)
-                .withActiveBar(new ResourceLocation("pseudocore", "curios"));
+                .withActiveBar(ResourceLocation.fromNamespaceAndPath("pseudocore", "curios"));
 
         assertTrue(SlotRender.resolveAll(state,
                         id -> Optional.empty(), id -> Optional.empty()).isEmpty(),

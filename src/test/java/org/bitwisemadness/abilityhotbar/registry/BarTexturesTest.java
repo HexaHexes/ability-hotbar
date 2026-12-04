@@ -15,15 +15,15 @@ import org.junit.jupiter.api.Test;
 class BarTexturesTest {
 
     private static final ResourceLocation BAR =
-            new ResourceLocation("otherpack", "branded");
+            ResourceLocation.fromNamespaceAndPath("otherpack", "branded");
     private static final ResourceLocation VANILLA_BACKGROUND =
-            new ResourceLocation("minecraft", "hud/hotbar");
+            ResourceLocation.withDefaultNamespace("hud/hotbar");
     private static final ResourceLocation VANILLA_SELECTION =
-            new ResourceLocation("minecraft", "hud/hotbar_selection");
+            ResourceLocation.withDefaultNamespace("hud/hotbar_selection");
     private static final ResourceLocation CUSTOM_BACKGROUND =
-            new ResourceLocation("otherpack", "gui/sprites/branded/background");
+            ResourceLocation.fromNamespaceAndPath("otherpack", "gui/sprites/branded/background");
     private static final ResourceLocation CUSTOM_SELECTION =
-            new ResourceLocation("otherpack", "gui/sprites/branded/selection");
+            ResourceLocation.fromNamespaceAndPath("otherpack", "gui/sprites/branded/selection");
 
     @AfterEach
     void isolate() {

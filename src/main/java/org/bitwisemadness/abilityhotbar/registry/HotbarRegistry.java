@@ -148,7 +148,7 @@ public final class HotbarRegistry {
         if (index < 0) {
             throw new IllegalArgumentException("built-in bar index must be >= 0, got " + index);
         }
-        return new ResourceLocation(AbilityHotbar.MOD_ID, BUILTIN_PREFIX + index);
+        return ResourceLocation.fromNamespaceAndPath(AbilityHotbar.MOD_ID, BUILTIN_PREFIX + index);
     }
 
     /**
@@ -183,7 +183,7 @@ public final class HotbarRegistry {
         if (index < 0) {
             throw new IllegalArgumentException("bar index must be >= 0, got " + index);
         }
-        return new ResourceLocation(AbilityHotbar.MOD_ID, "unidentified_" + index);
+        return ResourceLocation.fromNamespaceAndPath(AbilityHotbar.MOD_ID, "unidentified_" + index);
     }
 
     /**

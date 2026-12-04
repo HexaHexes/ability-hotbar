@@ -18,9 +18,9 @@ import org.junit.jupiter.api.Test;
 class HotbarRegistryTest {
 
     private static final ResourceLocation EXTRA =
-            new ResourceLocation("otherpack", "extra");
+            ResourceLocation.fromNamespaceAndPath("otherpack", "extra");
     private static final ResourceLocation READONLY =
-            new ResourceLocation("pseudocore", "curios");
+            ResourceLocation.fromNamespaceAndPath("pseudocore", "curios");
 
     @AfterEach
     void reset() {
@@ -87,7 +87,7 @@ class HotbarRegistryTest {
 
         // unknown ids are not assignable (the server re-validates with this)
         assertFalse(HotbarRegistry.isAssignable(
-                new ResourceLocation("nobody", "nowhere")));
+                ResourceLocation.fromNamespaceAndPath("nobody", "nowhere")));
         assertFalse(HotbarRegistry.isAssignable(null));
     }
 
@@ -96,13 +96,13 @@ class HotbarRegistryTest {
         assertTrue(HotbarRegistry.isBuiltin(HotbarRegistry.builtinBarId(0)));
         assertTrue(HotbarRegistry.isBuiltin(HotbarRegistry.builtinBarId(42)));
         assertFalse(HotbarRegistry.isBuiltin(
-                new ResourceLocation("ability_hotbar", "anything_else")));
+                ResourceLocation.fromNamespaceAndPath("ability_hotbar", "anything_else")));
         assertFalse(HotbarRegistry.isBuiltin(
-                new ResourceLocation("ability_hotbar", "bar_x")));
+                ResourceLocation.fromNamespaceAndPath("ability_hotbar", "bar_x")));
         assertFalse(HotbarRegistry.isBuiltin(
-                new ResourceLocation("ability_hotbar", "bar_")));
+                ResourceLocation.fromNamespaceAndPath("ability_hotbar", "bar_")));
         assertFalse(HotbarRegistry.isBuiltin(
-                new ResourceLocation("otherpack", "bar_0")));
+                ResourceLocation.fromNamespaceAndPath("otherpack", "bar_0")));
         assertFalse(HotbarRegistry.isBuiltin(HotbarRegistry.unidentifiedBarId(0)));
         assertFalse(HotbarRegistry.isBuiltin(null));
     }
@@ -115,15 +115,15 @@ class HotbarRegistryTest {
         assertEquals(-1, HotbarRegistry.builtinIndex(HotbarRegistry.unidentifiedBarId(0)));
         assertEquals(-1, HotbarRegistry.builtinIndex(EXTRA));
         assertEquals(-1, HotbarRegistry.builtinIndex(
-                new ResourceLocation("ability_hotbar", "bar_x")));
+                ResourceLocation.fromNamespaceAndPath("ability_hotbar", "bar_x")));
         assertEquals(-1, HotbarRegistry.builtinIndex(
-                new ResourceLocation("ability_hotbar", "bar_")));
+                ResourceLocation.fromNamespaceAndPath("ability_hotbar", "bar_")));
         assertEquals(-1, HotbarRegistry.builtinIndex(
-                new ResourceLocation("otherpack", "bar_1")));
+                ResourceLocation.fromNamespaceAndPath("otherpack", "bar_1")));
         assertEquals(-1, HotbarRegistry.builtinIndex(null));
         // all digits, but out of int range: not a usable index either
         assertEquals(-1, HotbarRegistry.builtinIndex(
-                new ResourceLocation("ability_hotbar", "bar_99999999999999999999")));
+                ResourceLocation.fromNamespaceAndPath("ability_hotbar", "bar_99999999999999999999")));
     }
 
     @Test
@@ -140,12 +140,12 @@ class HotbarRegistryTest {
         HotbarRegistry.register(EXTRA, "otherpack.bar.extra", true);
         HotbarRegistry.register(READONLY, "pseudocore.bar.curios", false);
         HotbarRegistry.register(
-                new ResourceLocation("third", "bar"), "third.bar", true);
+                ResourceLocation.fromNamespaceAndPath("third", "bar"), "third.bar", true);
 
         List<HotbarRegistration> assignable = HotbarRegistry.assignableBars();
         assertEquals(2, assignable.size());
         assertEquals(EXTRA, assignable.get(0).id());
-        assertEquals(new ResourceLocation("third", "bar"),
+        assertEquals(ResourceLocation.fromNamespaceAndPath("third", "bar"),
                 assignable.get(1).id());
         // all() keeps the full order, non-assignable included
         assertEquals(3, HotbarRegistry.all().size());

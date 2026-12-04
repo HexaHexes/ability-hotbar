@@ -25,11 +25,11 @@ class BarSwitchingTest {
 
     private static final int CEILING = 3;
     private static final ResourceLocation FIREBALL =
-            new ResourceLocation("tensura", "fireball");
+            ResourceLocation.fromNamespaceAndPath("tensura", "fireball");
     private static final ResourceLocation EXTRA =
-            new ResourceLocation("otherpack", "extra");
+            ResourceLocation.fromNamespaceAndPath("otherpack", "extra");
     private static final ResourceLocation ALERTS =
-            new ResourceLocation("pseudocore", "curios");
+            ResourceLocation.fromNamespaceAndPath("pseudocore", "curios");
 
     @BeforeEach
     @AfterEach
@@ -75,10 +75,10 @@ class BarSwitchingTest {
         assertTrue(BarSwitching.switchTo(state, null, CEILING).isEmpty());
         assertTrue(BarSwitching.switchTo(null, HotbarRegistry.builtinBarId(0), CEILING).isEmpty());
         assertTrue(BarSwitching.switchTo(state,
-                new ResourceLocation("nobody", "nowhere"), CEILING).isEmpty());
+                ResourceLocation.fromNamespaceAndPath("nobody", "nowhere"), CEILING).isEmpty());
         assertTrue(BarSwitching.switchTo(state, HotbarRegistry.unidentifiedBarId(0), CEILING).isEmpty());
         assertTrue(BarSwitching.switchTo(state,
-                new ResourceLocation("ability_hotbar", "not_a_bar"), CEILING).isEmpty());
+                ResourceLocation.fromNamespaceAndPath("ability_hotbar", "not_a_bar"), CEILING).isEmpty());
 
         // no rejection changed anything
         assertEquals(HotbarRegistry.builtinBarId(0), state.activeBarId());

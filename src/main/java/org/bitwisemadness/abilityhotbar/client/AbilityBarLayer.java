@@ -3,17 +3,19 @@ package org.bitwisemadness.abilityhotbar.client;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import org.bitwisemadness.abilitycore.api.AvailabilityProviders;
 import org.bitwisemadness.abilitycore.discovery.AbilityDiscovery;
 import org.bitwisemadness.abilityhotbar.AbilityHotbar;
@@ -57,17 +59,17 @@ import org.jetbrains.annotations.Nullable;
  * yet it draws nothing. The actual on-screen appearance is validated by the
  * manual render checklist (client HUD cannot be proven headless - AGENTS).</p>
  */
-@Mod.EventBusSubscriber(modid = AbilityHotbar.MOD_ID, value = Dist.CLIENT)
-public final class AbilityBarLayer  {
+@EventBusSubscriber(modid = AbilityHotbar.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+public final class AbilityBarLayer implements LayeredDraw.Layer {
 
     /** Vanilla 9-slot hotbar background sprite, native 182x22 (Gui.renderItemHotbar hardcodes these). */
     private static final ResourceLocation VANILLA_HOTBAR =
-            new ResourceLocation("minecraft", "hud/hotbar");
+            ResourceLocation.withDefaultNamespace("hud/hotbar");
     private static final int VANILLA_HOTBAR_WIDTH = 182;
     private static final int VANILLA_HOTBAR_HEIGHT = 22;
     /** Vanilla per-slot selection frame sprite, native 24x23. */
     private static final ResourceLocation VANILLA_SELECTION =
-            new ResourceLocation("minecraft", "hud/hotbar_selection");
+            ResourceLocation.withDefaultNamespace("hud/hotbar_selection");
     private static final int VANILLA_SELECTION_WIDTH = 24;
     private static final int VANILLA_SELECTION_HEIGHT = 23;
     /**
@@ -90,16 +92,16 @@ public final class AbilityBarLayer  {
     }
 
     @SubscribeEvent
-    public static void onRegisterLayers(RegisterGuiOverlaysEvent event) {
-// owner: our bar sits BELOW vanilla's hotbar on the Z axis, so
-    // wherever the two overlap the vanilla hotbar draws over ours. Forge 1.20.1's overlay lambda is (gui, guiGraphics, partialTick, width, height) - the lay
-// DeltaTracker parameter this GuiGraphics-only body never used.
-        event.registerBelow(VanillaGuiOverlay.HOTBAR.id(), "ability_bar",
-                (gui, guiGraphics, partialTick, width, height) ->
-                        new AbilityBarLayer().render(guiGraphics));
+    public static void onRegisterLayers(RegisterGuiLayersEvent event) {
+        // owner: our bar sits BELOW vanilla's hotbar on the Z axis, so
+        // wherever the two overlap the vanilla hotbar draws over ours
+        event.registerBelow(VanillaGuiLayers.HOTBAR,
+                ResourceLocation.fromNamespaceAndPath(AbilityHotbar.MOD_ID, "ability_bar"),
+                new AbilityBarLayer());
     }
 
-    public void render(GuiGraphics gui) {
+    @Override
+    public void render(GuiGraphics gui, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.player == null) {
             return;
@@ -252,7 +254,7 @@ public final class AbilityBarLayer  {
                     } else {
                         ResourceLocation texture = plan.emptyTexture();
                         if (texture != null) {
-                            gui.blit(texture, rect[0], rect[1], 0, 0, rect[2], rect[3], rect[2], rect[3]);
+                            gui.blitSprite(texture, rect[0], rect[1], rect[2], rect[3]);
                         }
                     }
                 } else {
@@ -447,7 +449,7 @@ public final class AbilityBarLayer  {
         int dx = x - border + offset[0];
         int dy = y - border + offset[1];
         if (layout.horizontal()) {
-            gui.blit(background, dx, dy, 0, 0, w, h, w, h);
+            gui.blitSprite(background, dx, dy, w, h);
         } else {
             SpriteDraw.turned(gui, background, dx, dy, w, h, 90f);
         }

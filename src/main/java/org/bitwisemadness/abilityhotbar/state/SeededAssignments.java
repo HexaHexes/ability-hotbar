@@ -79,7 +79,7 @@ public final class SeededAssignments {
         ResourceLocation ability = null;
         if (rawAbilityId != null) {
             try {
-                ability = new ResourceLocation(rawAbilityId.trim());
+                ability = ResourceLocation.parse(rawAbilityId.trim());
             } catch (RuntimeException malformed) {
                 // Loud and fail-closed: the owner's literal is wrong, fix it
                 // at the call site - nothing is written.
@@ -128,8 +128,8 @@ public final class SeededAssignments {
      */
     public static void seed(ServerPlayer player, ResourceLocation barId, int slot,
             @Nullable String rawAbilityId) {
-        BarState next = seed(BarStateAttachments.data(player), barId, slot, rawAbilityId);
-        BarStateAttachments.set(player, next);
+        BarState next = seed(player.getData(BarStateAttachments.BAR_STATE), barId, slot, rawAbilityId);
+        player.setData(BarStateAttachments.BAR_STATE, next);
         BarStateSync.sendSnapshot(player);
     }
 
@@ -150,9 +150,9 @@ public final class SeededAssignments {
      */
     public static void seedAll(ServerPlayer player, ResourceLocation barId, int slotCount,
             IntFunction<String> abilityForSlot) {
-        BarState next = seedAll(BarStateAttachments.data(player), barId, slotCount,
+        BarState next = seedAll(player.getData(BarStateAttachments.BAR_STATE), barId, slotCount,
                 abilityForSlot);
-        BarStateAttachments.set(player, next);
+        player.setData(BarStateAttachments.BAR_STATE, next);
         BarStateSync.sendSnapshot(player);
     }
 

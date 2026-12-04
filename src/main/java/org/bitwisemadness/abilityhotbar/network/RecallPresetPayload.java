@@ -1,16 +1,19 @@
 package org.bitwisemadness.abilityhotbar.network;
 
 import com.mojang.logging.LogUtils;
+import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.bitwisemadness.abilitycore.api.AbilityUnlocks;
+import org.bitwisemadness.abilityhotbar.AbilityHotbar;
 import org.bitwisemadness.abilityhotbar.UnlockRule;
 import org.bitwisemadness.abilityhotbar.state.BarState;
 import org.bitwisemadness.abilityhotbar.state.BarStateAttachments;
@@ -31,30 +34,26 @@ import org.slf4j.Logger;
  *
  * @param name the candidate preset name (raw client input)
  */
-public record RecallPresetPayload(String name) {
+public record RecallPresetPayload(String name) implements CustomPacketPayload {
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    /** Writes the wire form: record order, field for field. */
-    public void encode(FriendlyByteBuf buf) {
-        buf.writeUtf(name);
+    public static final Type<RecallPresetPayload> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath(AbilityHotbar.MOD_ID, "recall_preset"));
+
+    public static final StreamCodec<ByteBuf, RecallPresetPayload> STREAM_CODEC =
+            ByteBufCodecs.STRING_UTF8.map(RecallPresetPayload::new, RecallPresetPayload::name);
+
+    @Override
+    public Type<? extends RecallPresetPayload> type() {
+        return TYPE;
     }
 
-    /** Reads what {@link #encode} wrote. */
-    public static RecallPresetPayload decode(FriendlyByteBuf buf) {
-        return new RecallPresetPayload(buf.readUtf());
-    }
-
-    /**
-     * Handler (server thread via consumerMainThread).
-     */
-    public static void handle(RecallPresetPayload payload,
-            Supplier<NetworkEvent.Context> context) {
-        ServerPlayer player = context.get().getSender();
-        if (player == null) {
-            return; // serverbound receipt with no sender: nothing to resolve
-        }
-BarState current = BarStateAttachments.data(player);
+    /** Server handler: validate, apply, diagnose, echo. */
+    public static void handle(RecallPresetPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                BarState current = player.getData(BarStateAttachments.BAR_STATE);
                 String name = LoadoutPreset.validName(payload.name());
                 if (name == null) {
                     BarStateSync.sendSnapshot(player);
@@ -71,7 +70,16 @@ BarState current = BarStateAttachments.data(player);
                     player.sendSystemMessage(Component.literal(line)
                             .withStyle(ChatFormatting.GRAY));
                 }
+            }
+        });
     }
+
+    /**
+     * The recall's player-facing notes: shape notes from the apply, entries
+     * kept inert (provider absent), and entries the standing unlock sweep
+     * clears at this very echo (hotbar#147) - so "stored but locked" is
+     * never a silent surprise.
+     */
     private static List<String> diagnostics(ServerPlayer player, String name,
             LoadoutPresets.RecallResult result) {
         List<String> lines = new ArrayList<>(result.notes());
@@ -90,5 +98,4 @@ BarState current = BarStateAttachments.data(player);
         }
         return lines;
     }
-
 }

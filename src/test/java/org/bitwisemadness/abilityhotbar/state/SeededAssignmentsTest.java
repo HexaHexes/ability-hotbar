@@ -27,13 +27,13 @@ import org.junit.jupiter.api.Test;
 class SeededAssignmentsTest {
 
     private static final ResourceLocation PRESS =
-            new ResourceLocation("pseudocore_curios", "press");
+            ResourceLocation.fromNamespaceAndPath("pseudocore_curios", "press");
     private static final ResourceLocation OTHER =
-            new ResourceLocation("pseudocore_curios", "other");
+            ResourceLocation.fromNamespaceAndPath("pseudocore_curios", "other");
     private static final ResourceLocation CURIOS =
-            new ResourceLocation("pseudocore", "curios");
+            ResourceLocation.fromNamespaceAndPath("pseudocore", "curios");
     private static final ResourceLocation EXTRA =
-            new ResourceLocation("otherpack", "extra");
+            ResourceLocation.fromNamespaceAndPath("otherpack", "extra");
 
     @BeforeEach
     @AfterEach
@@ -69,7 +69,7 @@ class SeededAssignmentsTest {
         // unregistered bar
         assertThrows(IllegalArgumentException.class,
                 () -> SeededAssignments.seed(base,
-                        new ResourceLocation("nobody", "bar"), 0,
+                        ResourceLocation.fromNamespaceAndPath("nobody", "bar"), 0,
                         "pseudocore_curios:press"));
         // assignable bars are player/menu-owned
         assertThrows(IllegalArgumentException.class,
@@ -202,7 +202,7 @@ class SeededAssignmentsTest {
                 () -> SeededAssignments.seedAll(base, CURIOS, -1, slot -> "pseudocore_curios:press"));
         assertThrows(IllegalArgumentException.class,
                 () -> SeededAssignments.seedAll(base,
-                        new ResourceLocation("nobody", "bar"), 2,
+                        ResourceLocation.fromNamespaceAndPath("nobody", "bar"), 2,
                         slot -> "pseudocore_curios:press"),
                 "an unregistered bar fails (the first seed validates it)");
         assertThrows(IllegalArgumentException.class,

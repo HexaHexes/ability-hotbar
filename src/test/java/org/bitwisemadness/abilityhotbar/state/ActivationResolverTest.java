@@ -20,9 +20,9 @@ import org.junit.jupiter.api.Test;
 class ActivationResolverTest {
 
     private static final ResourceLocation FIREBALL =
-            new ResourceLocation("tensura", "fireball");
+            ResourceLocation.fromNamespaceAndPath("tensura", "fireball");
     private static final ResourceLocation HEAL =
-            new ResourceLocation("tensura", "heal");
+            ResourceLocation.fromNamespaceAndPath("tensura", "heal");
 
     @AfterEach
     void tearDown() {

@@ -3,9 +3,11 @@ package org.bitwisemadness.abilityhotbar.state;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import org.bitwisemadness.abilityhotbar.config.HotbarServerConfig;
+import net.neoforged.neoforge.attachment.IAttachmentHolder;
+import net.neoforged.neoforge.attachment.IAttachmentSerializer;
 import org.bitwisemadness.abilityhotbar.registry.HotbarRegistry;
 import org.slf4j.Logger;
 
@@ -60,14 +62,7 @@ import org.slf4j.Logger;
  * count). It does read the hotbar registry - registrations are code, fixed
  * before any world loads, not configuration.</p>
  */
-public final class BarStateSerializer {
-
-    /** The fresh state a first access creates (server ceilings + live registry). */
-    public static BarState fresh() {
-        return BarState.empty(HotbarServerConfig.MAX_HOTBAR_SLOTS.get(),
-                HotbarServerConfig.MAX_HOTBAR_COUNT.get())
-                .reconciledWith(HotbarRegistry.all());
-    }
+public final class BarStateSerializer implements IAttachmentSerializer<CompoundTag, BarState> {
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
@@ -84,7 +79,8 @@ public final class BarStateSerializer {
     private static final String KEY_PRESET_PREFIX = "preset_";
     private static final String KEY_NAME = "name";
 
-    public static BarState read(CompoundTag tag) {
+    @Override
+    public BarState read(IAttachmentHolder holder, CompoundTag tag, HolderLookup.Provider provider) {
         // Absent schema_version = data written before versioning existed = schema 0,
         // so the load below counts as an upgrade and is logged as one (REQ-HOT-15).
         int version = tag.contains(KEY_SCHEMA) ? tag.getInt(KEY_SCHEMA) : 0;
@@ -174,7 +170,7 @@ public final class BarStateSerializer {
             CompoundTag presetTag = tag.getCompound(KEY_PRESET_PREFIX + i);
             String name = presetTag.getString(KEY_NAME);
             try {
-                ResourceLocation barId = new ResourceLocation(presetTag.getString(KEY_BAR_ID));
+                ResourceLocation barId = ResourceLocation.parse(presetTag.getString(KEY_BAR_ID));
                 SlotAssignment[] row = readRow(presetTag, resolveSlotCount(presetTag),
                         "preset " + name);
                 presets.add(new LoadoutPreset(name, barId, row));
@@ -202,7 +198,7 @@ public final class BarStateSerializer {
             return HotbarRegistry.unidentifiedBarId(barIndex);
         }
         try {
-            return new ResourceLocation(raw);
+            return ResourceLocation.parse(raw);
         } catch (Exception e) {
             LOGGER.warn("BarState bar {} has an unparseable bar_id '{}' - keeping its data as unidentified",
                     barIndex, raw);
@@ -222,7 +218,7 @@ public final class BarStateSerializer {
             return bars[0].id();
         }
         try {
-            return new ResourceLocation(raw);
+            return ResourceLocation.parse(raw);
         } catch (Exception e) {
             LOGGER.warn("BarState active bar id '{}' is not valid - using the first stored bar",
                     raw);
@@ -268,7 +264,7 @@ public final class BarStateSerializer {
             }
             try {
                 String mode = tag.getString(KEY_MODE_PREFIX + i);
-                assignmentList.add(new SlotAssignment(new ResourceLocation(raw),
+                assignmentList.add(new SlotAssignment(ResourceLocation.parse(raw),
                         mode.isBlank() ? null : mode));
             } catch (Exception e) {
                 LOGGER.warn("BarState {} slot {}: unparseable ability id '{}' - leaving slot empty",
@@ -328,7 +324,8 @@ public final class BarStateSerializer {
         return Math.max(1, highest + 1);
     }
 
-    public static CompoundTag write(BarState state) {
+    @Override
+    public CompoundTag write(BarState state, HolderLookup.Provider provider) {
         CompoundTag tag = new CompoundTag();
         tag.putInt(KEY_SCHEMA, BarState.CURRENT_SCHEMA_VERSION);
         tag.putString(KEY_ACTIVE_BAR, state.activeBarId().toString());
