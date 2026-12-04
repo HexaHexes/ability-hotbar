@@ -239,11 +239,11 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
     }
 }
 
-// The published jar must be the reobfuscated one consumers install, not the
-// dev jar, so the publication points at the jar task and reobfJar rewrites it
-// in place first.
+// The published jar stays in official mappings for compile-time consumption
+// by other mods on GitHub Packages (template#126 coordinate scheme). The
+// reobfJar step (SRG conversion for production runtime) is NOT applied here -
+// it would break consumers that compile against official mappings.
 tasks.named('jar', Jar).configure {
-    finalizedBy 'reobfJar'
 }
 
 // --- Publishing -------------------------------------------------------------
