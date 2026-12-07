@@ -36,7 +36,13 @@ class HotbarKeybindsTest {
             var mapping = HotbarKeybinds.ACTIVATE_SLOT[i];
             assertEquals(org.lwjgl.glfw.GLFW.GLFW_KEY_1 + i, mapping.getKey().getValue(),
                     "slot " + (i + 1) + " must default to digit " + (i + 1));
+            //? if neoforge {
             assertEquals(net.neoforged.neoforge.client.settings.KeyModifier.CONTROL,
+            //?} elif forge {
+            /*
+            assertEquals(net.minecraftforge.client.settings.KeyModifier.CONTROL,
+            */
+            //?}
                     mapping.getKeyModifier(),
                     "slot " + (i + 1) + " must stay in the Ctrl family");
         }

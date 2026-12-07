@@ -109,7 +109,13 @@ final class SpriteDraw {
             gui.enableScissor(band[0], band[1], band[0] + band[2], band[1] + band[3]);
             try {
                 if (turn == 0) {
+                    //? if 1.21.1 {
                     gui.blitSprite(sprite, x, y, width, height);
+                    //?} elif 1.20.1 {
+                    /*
+                    gui.blit(sprite, x, y, 0, 0, width, height, width, height);
+                    */
+                    //?}
                 } else {
                     turned(gui, sprite, x, y, width, height, rotation);
                 }
@@ -144,7 +150,13 @@ final class SpriteDraw {
             pose.translate(dx + nativeH / 2.0, dy + nativeW / 2.0, 0.0);
             pose.mulPose(Axis.ZP.rotationDegrees(degrees));
             pose.translate(-nativeW / 2.0, -nativeH / 2.0, 0.0);
+            //? if 1.21.1 {
             gui.blitSprite(sprite, 0, 0, nativeW, nativeH);
+            //?} elif 1.20.1 {
+            /*
+            gui.blit(sprite, 0, 0, 0, 0, nativeW, nativeH, nativeW, nativeH);
+            */
+            //?}
         } finally {
             // Never leak the transform into the next sprite's draw.
             pose.popPose();

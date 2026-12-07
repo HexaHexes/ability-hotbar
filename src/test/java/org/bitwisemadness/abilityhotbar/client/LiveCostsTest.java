@@ -25,9 +25,21 @@ import org.junit.jupiter.api.Test;
 class LiveCostsTest {
 
     private static final ResourceLocation CATEGORY =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("tensura", "skill");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("tensura", "skill");
+            */
+            //?}
     private static final ResourceLocation ABILITY =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("iss", "acid_orb");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("iss", "acid_orb");
+            */
+            //?}
 
     private static final ResourceCost BAKED = new ResourceCost("irons_spellbooks:mana", 30.0);
     private static final ResourceCost LIVE = new ResourceCost("irons_spellbooks:mana", 75.0);
@@ -73,7 +85,13 @@ class LiveCostsTest {
     void undeclaredAbilitiesShowTheirOwnCosts() {
         assertEquals(List.of(BAKED),
                 LiveCosts.forDisplay(
+                        //? if 1.21.1 {
                         ResourceLocation.fromNamespaceAndPath("iss", "nope"), definition()),
+                        //?} elif 1.20.1 {
+                        /*
+                        new ResourceLocation("iss", "nope"), definition()),
+                        */
+                        //?}
                 "no declaration: the baked (overlay-merged) list stands");
         assertEquals(List.of(BAKED), LiveCosts.forDisplay(null, definition()),
                 "a null id never throws");

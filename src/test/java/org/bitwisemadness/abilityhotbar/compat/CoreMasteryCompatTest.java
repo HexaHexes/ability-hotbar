@@ -29,7 +29,13 @@ import org.junit.jupiter.api.Test;
 class CoreMasteryCompatTest {
 
     private static final ResourceLocation ABILITY =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("test", "mastery_display");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("test", "mastery_display");
+            */
+            //?}
     private static final UUID TARGET = UUID.fromString(
             "0b7f4e3a-1f2c-4d5e-9a8b-7c6d5e4f3a2b");
 

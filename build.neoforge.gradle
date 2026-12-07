@@ -1,20 +1,28 @@
+// Node build script: versions/1.21.1-neoforge - Minecraft 1.21.1 on NeoForge
+// (ModDevGradle, Java 21). This is the 1.21.1 line's build, moved here
+// verbatim off the branch; the 1.20.1-forge node is its sibling in
+// build.forge.gradle. The versioned-comment doctrine (the template ruling,
+// neoforge-mod-template#132) conditions the shared src/ where the lines
+// diverge - nothing here needs to change when a node is added.
 plugins {
     id 'java-library'
     id 'checkstyle'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.148'
+    id 'net.neoforged.moddev'
     id 'com.github.spotbugs' version '6.5.13'
-    id 'com.diffplug.spotless' version '8.10.4'
 }
 
-version = mod_version
-group = mod_group_id
+def loader = property('loader_id')           // 'neoforge'
+def mc = property('minecraft_version')       // '1.21.1'
+
+version = property('mod_version')
+group = property('mod_group_id')
 
 base {
-    // The loader-line jar name (agents/AGENTS.md): the jar is
-    // <mod_id>-neoforge-<mc_version>-<version>.jar, and release.yml derives
-    // the same line from gradle.properties for the release tag.
-    archivesName = mod_id + '-neoforge-' + minecraft_version
+    // The line-scheme jar name (agents/AGENTS.md):
+    // <mod_id>-<loader>-<mc_version>-<version>.jar - release.yml derives the
+    // same triple from versions/<node>/gradle.properties for the release tag.
+    archivesName = "${property('mod_id')}-${loader}-${mc}"
 }
 
 java {
@@ -71,25 +79,28 @@ neoForge {
     }
 }
 
-// Expand the ${...} placeholders in src/main/templates into the real
-// neoforge.mods.toml at build time, so mod identity is edited in one place
-// (gradle.properties) rather than duplicated in the toml.
+// Expand the ${...} placeholders in src/main/templates/neoforge (the toml and
+// the mixins config) at build time, so mod identity is edited in one place
+// (gradle.properties) rather than duplicated. Hoisted to script scope: inside
+// tasks.register the bare property() call would resolve to Task.property().
+def modMetadataProps = [
+        minecraft_version      : property('minecraft_version'),
+        minecraft_version_range: property('minecraft_version_range'),
+        neo_version            : property('neo_version'),
+        loader_version_range   : property('loader_version_range'),
+        mod_id                 : property('mod_id'),
+        mod_name               : property('mod_name'),
+        mod_license            : property('mod_license'),
+        mod_version            : property('mod_version'),
+        mod_authors            : property('mod_authors'),
+        mod_description        : property('mod_description'),
+]
 def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
-    def replaceProperties = [
-            minecraft_version      : minecraft_version,
-            minecraft_version_range: minecraft_version_range,
-            neo_version            : neo_version,
-            loader_version_range   : loader_version_range,
-            mod_id                 : mod_id,
-            mod_name               : mod_name,
-            mod_license            : mod_license,
-            mod_version            : mod_version,
-            mod_authors            : mod_authors,
-            mod_description        : mod_description,
-    ]
-    inputs.properties replaceProperties
-    expand replaceProperties
-    from 'src/main/templates'
+    inputs.properties modMetadataProps
+    expand modMetadataProps
+    // Root-relative: the node project dir is versions/<node>, the per-loader
+    // templates live in the root src/main/templates/<loader>.
+    from rootProject.file("src/main/templates/${loader}")
     into layout.buildDirectory.dir('generated/sources/modMetadata')
 }
 // Feed the generated metadata in as a resource dir; passing the task provider
@@ -130,11 +141,25 @@ dependencies {
 
     testImplementation platform('org.junit:junit-bom:5.10.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    // Compile-time (not just runtime): the suite's vanilla-bootstrap session
+    // listener is unconditional in the shared tree - it compiles against both
+    // lines' APIs and is only ever LOADED on the forge node (whose registration
+    // file is forge-scoped) - so its interface must be on the compile
+    // classpath here too.
+    testImplementation 'org.junit.platform:junit-platform-launcher'
 }
 
 test {
     useJUnitPlatform()
+    // Pin the working directory to the repo root: the node project dir is
+    // versions/<node>, and anything resolving relative paths must see the
+    // tree the single-target build saw.
+    workingDir = rootProject.projectDir
+}
+
+// Stonecutter's generated sources must exist before MDG's pipeline runs.
+tasks.matching { it.name == 'createMinecraftArtifacts' }.configureEach {
+    dependsOn 'stonecutterGenerate'
 }
 
 // --- GameTest harness -------------------------------------------------------
@@ -184,14 +209,14 @@ publishing {
     publications {
         register('mavenJava', MavenPublication) {
             from components.java
-            artifactId = mod_id
+            artifactId = property('mod_id')
             // Maven coordinates mirror the release tag shape, per the
             // coordinate ruling (neoforge-mod-template #126): both loader
             // lines publish the same mod_version, and a GAV is immutable on
             // GitHub Packages - publishing the identical coordinate from the
             // second line fails with 409. Consumers derive the prefix from
             // their own loader_id + minecraft_version.
-            version = "${loader_id}-${minecraft_version}-${mod_version}"
+            version = "${loader}-${mc}-${property('mod_version')}"
             pom {
                 name = mod_name
                 description = mod_description
@@ -216,12 +241,13 @@ publishing {
 }
 
 // --- Static analysis (enforced) ----------------------------------------------
-// The `static` CI job is the gate for all three. SpotBugs and Checkstyle ride
+// The `static` CI job is the gate (Spotless runs on the root project - see
+// stonecutter.gradle.kts). SpotBugs and Checkstyle ride
 // Gradle's `check` graph too; Spotless stays out of it by design. Rationale and
 // the shared-filter rules live in agents/AGENTS.md.
 spotbugs {
     effort = com.github.spotbugs.snom.Effort.MAX
-    excludeFilter = file('config/spotbugs-exclude.xml')
+    excludeFilter = rootProject.file('config/spotbugs-exclude.xml')
 }
 
 spotbugsTest {
@@ -238,7 +264,7 @@ spotbugsMain {
 
 checkstyle {
     toolVersion = '14.4.0'
-    configFile = file('config/checkstyle/checkstyle.xml')
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
     maxWarnings = 0
 }
 
@@ -254,14 +280,3 @@ tasks.withType(Checkstyle).configureEach {
     maxWarnings = Integer.MAX_VALUE
 }
 
-spotless {
-    enforceCheck false
-    java {
-        // Minimal profile only: no formatter, so no repo-wide rewrites.
-        // Trailing whitespace, final newline, deterministic import order.
-        target 'src/*/java/**/*.java'
-        trimTrailingWhitespace()
-        endWithNewline()
-        importOrder()
-    }
-}

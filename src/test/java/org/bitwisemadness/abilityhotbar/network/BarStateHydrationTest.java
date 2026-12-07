@@ -30,9 +30,21 @@ import org.junit.jupiter.api.Test;
 class BarStateHydrationTest {
 
     private static final ResourceLocation CYCLEABLE =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("hydration_test", "cycleable");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("hydration_test", "cycleable");
+            */
+            //?}
     private static final ResourceLocation MODELESS =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("hydration_test", "modeless");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("hydration_test", "modeless");
+            */
+            //?}
 
     @BeforeAll
     static void declareModes() {

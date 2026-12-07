@@ -2,7 +2,9 @@ package org.bitwisemadness.abilityhotbar.config;
 
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
+//? if neoforge {
 import net.neoforged.neoforge.common.TranslatableEnum;
+//?}
 
 /**
  * How the {@link BarAnchor#ABOVE_STATUS} anchor resolves the height of the
@@ -11,7 +13,13 @@ import net.neoforged.neoforge.common.TranslatableEnum;
  * <p>Only read when {@code display.anchor} is {@code aboveStatus}; every other
  * anchor ignores it.</p>
  */
+//? if 1.21.1 {
 public enum StatusAnchorMode implements TranslatableEnum {
+//?} elif 1.20.1 {
+/*
+public enum StatusAnchorMode {
+*/
+//?}
     /**
      * Always the vanilla baseline cluster height. The bar never moves, but it
      * can overlap the armor row for players with more than one row of hearts.
@@ -28,7 +36,9 @@ public enum StatusAnchorMode implements TranslatableEnum {
      * Shows this mode's translated name on the config screen's cycle button
      * instead of the raw enum constant (e.g. {@code DYNAMIC}).
      */
+    //? if 1.21.1 {
     @Override
+    //?}
     public Component getTranslatedName() {
         return Component.translatable(translationKey());
     }

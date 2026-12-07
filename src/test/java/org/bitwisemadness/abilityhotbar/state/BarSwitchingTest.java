@@ -25,11 +25,29 @@ class BarSwitchingTest {
 
     private static final int CEILING = 3;
     private static final ResourceLocation FIREBALL =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("tensura", "fireball");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("tensura", "fireball");
+            */
+            //?}
     private static final ResourceLocation EXTRA =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("otherpack", "extra");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("otherpack", "extra");
+            */
+            //?}
     private static final ResourceLocation ALERTS =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("pseudocore", "curios");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("pseudocore", "curios");
+            */
+            //?}
 
     @BeforeEach
     @AfterEach
@@ -75,10 +93,22 @@ class BarSwitchingTest {
         assertTrue(BarSwitching.switchTo(state, null, CEILING).isEmpty());
         assertTrue(BarSwitching.switchTo(null, HotbarRegistry.builtinBarId(0), CEILING).isEmpty());
         assertTrue(BarSwitching.switchTo(state,
+                //? if 1.21.1 {
                 ResourceLocation.fromNamespaceAndPath("nobody", "nowhere"), CEILING).isEmpty());
+                //?} elif 1.20.1 {
+                /*
+                new ResourceLocation("nobody", "nowhere"), CEILING).isEmpty());
+                */
+                //?}
         assertTrue(BarSwitching.switchTo(state, HotbarRegistry.unidentifiedBarId(0), CEILING).isEmpty());
         assertTrue(BarSwitching.switchTo(state,
+                //? if 1.21.1 {
                 ResourceLocation.fromNamespaceAndPath("ability_hotbar", "not_a_bar"), CEILING).isEmpty());
+                //?} elif 1.20.1 {
+                /*
+                new ResourceLocation("ability_hotbar", "not_a_bar"), CEILING).isEmpty());
+                */
+                //?}
 
         // no rejection changed anything
         assertEquals(HotbarRegistry.builtinBarId(0), state.activeBarId());

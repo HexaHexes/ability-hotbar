@@ -46,7 +46,13 @@ public final class CoreScopeCompat {
             @Override
             public Optional<ActivationResult> evaluate(ActivationRequest request, ServerPlayer player,
                     ActivationContext context) {
+                //? if 1.21.1 {
                 BarState state = player.getData(BarStateAttachments.BAR_STATE);
+                //?} elif 1.20.1 {
+                /*
+                BarState state = BarStateAttachments.data(player);
+                */
+                //?}
                 return refusalFor(request.abilityId(), state.activeBarId());
             }
 

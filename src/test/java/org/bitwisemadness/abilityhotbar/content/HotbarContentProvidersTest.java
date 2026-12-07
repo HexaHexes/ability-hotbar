@@ -12,7 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Content-provider registration contract (hotbar#83 §1): a code API at mod
+ * Content-provider registration contract (hotbar#83 Â§1): a code API at mod
  * setup that fails loudly - unknown bar id, assignable bar, duplicate - in
  * the same exception vocabulary as {@link HotbarRegistry#register}, and is
  * callable without any client class on the classpath (the distribution
@@ -21,9 +21,21 @@ import org.junit.jupiter.api.Test;
 class HotbarContentProvidersTest {
 
     private static final ResourceLocation CURIOS =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("pseudocore", "curios");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("pseudocore", "curios");
+            */
+            //?}
     private static final ResourceLocation EXTRA =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("otherpack", "extra");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("otherpack", "extra");
+            */
+            //?}
     private static final ResourceLocation BUILTIN = HotbarRegistry.builtinBarId(0);
 
     @BeforeEach

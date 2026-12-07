@@ -39,7 +39,13 @@ class TargetHintsTest {
 
     private static AbilityDefinition definition(Set<String> tags) {
         return new AbilityDefinition("tensura.skill.x", null,
+                //? if 1.21.1 {
                 ResourceLocation.fromNamespaceAndPath("tensura", "skill"),
+                //?} elif 1.20.1 {
+                /*
+                new ResourceLocation("tensura", "skill"),
+                */
+                //?}
                 ActivationType.INSTANT, java.util.List.of(),
                 ConsumptionStrategies.ALL, AmountResolvers.STATIC, tags, Map.of());
     }

@@ -22,7 +22,13 @@ import org.junit.jupiter.api.Test;
 class RepresentativeCostTest {
 
     private static final ResourceLocation CATEGORY =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("tensura", "skill");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("tensura", "skill");
+            */
+            //?}
 
     private static AbilityDefinition definition(List<ResourceCost> costs) {
         return new AbilityDefinition("tensura.skill.rep", null, CATEGORY,

@@ -19,7 +19,13 @@ import org.junit.jupiter.api.Test;
 class BarStatePaddingTest {
 
     private static final ResourceLocation ABILITY =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("padding_test", "art");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("padding_test", "art");
+            */
+            //?}
 
     @Test
     void aShortRowGrowsToTheCeilingWithEmptySlots() {

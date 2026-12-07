@@ -2,7 +2,9 @@ package org.bitwisemadness.abilityhotbar.config;
 
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
+//? if neoforge {
 import net.neoforged.neoforge.common.TranslatableEnum;
+//?}
 
 /**
  * Named screen positions for the ability bar (REQ-HOT-07).
@@ -16,7 +18,13 @@ import net.neoforged.neoforge.common.TranslatableEnum;
  * {@code net.minecraft.client.gui.Gui}: the hotbar occupies the bottom 22 px
  * and the experience bar tops out 29 px above the bottom of the screen.</p>
  */
+//? if 1.21.1 {
 public enum BarAnchor implements TranslatableEnum {
+//?} elif 1.20.1 {
+/*
+public enum BarAnchor {
+*/
+//?}
     /**
      * Centred horizontally, slot-grid bottom resting on the vanilla hotbar's
      * top edge. This is the historical placement and the default.
@@ -46,7 +54,9 @@ public enum BarAnchor implements TranslatableEnum {
      * Shows this anchor's translated name on the config screen's cycle button
      * instead of the raw enum constant (e.g. {@code RIGHT_EDGE}).
      */
+    //? if 1.21.1 {
     @Override
+    //?}
     public Component getTranslatedName() {
         return Component.translatable(translationKey());
     }

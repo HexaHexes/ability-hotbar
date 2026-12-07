@@ -24,13 +24,37 @@ import org.junit.jupiter.api.Test;
 class AbilityBarScopesTest {
 
     private static final ResourceLocation PRESS =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("pseudocore_curios", "press");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("pseudocore_curios", "press");
+            */
+            //?}
     private static final ResourceLocation OTHER_VERB =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("pseudocore_curios", "other");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("pseudocore_curios", "other");
+            */
+            //?}
     private static final ResourceLocation CURIOS =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("pseudocore", "curios");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("pseudocore", "curios");
+            */
+            //?}
     private static final ResourceLocation EXTRA =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("otherpack", "extra");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("otherpack", "extra");
+            */
+            //?}
 
     @BeforeEach
     @AfterEach

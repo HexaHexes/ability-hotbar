@@ -365,11 +365,23 @@ public final class MenuTabs {
         if (path.contains("/") || path.endsWith(".png")) {
             ResourceLocation file = path.endsWith(".png")
                     ? iconId
+                    //? if 1.21.1 {
                     : ResourceLocation.fromNamespaceAndPath(iconId.getNamespace(), path + ".png");
+                    //?} elif 1.20.1 {
+                    /*
+                    : new ResourceLocation(iconId.getNamespace(), path + ".png");
+                    */
+                    //?}
             return resourceExists.test(file) ? Optional.of(new IconTexture(file, false))
                     : Optional.empty();
         }
+        //? if 1.21.1 {
         ResourceLocation spriteFile = ResourceLocation.fromNamespaceAndPath(
+        //?} elif 1.20.1 {
+        /*
+        ResourceLocation spriteFile = new ResourceLocation(
+        */
+        //?}
                 iconId.getNamespace(), "textures/gui/sprites/" + path + ".png");
         return resourceExists.test(spriteFile) ? Optional.of(new IconTexture(iconId, true))
                 : Optional.empty();

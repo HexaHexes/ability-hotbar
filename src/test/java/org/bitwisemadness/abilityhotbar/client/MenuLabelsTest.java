@@ -17,7 +17,13 @@ import org.junit.jupiter.api.Test;
 class MenuLabelsTest {
 
     private static final ResourceLocation CATEGORY =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("tensura", "magic");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("tensura", "magic");
+            */
+            //?}
 
     @Test
     void conventionKeysStayValidTranslationIds() {
@@ -25,7 +31,13 @@ class MenuLabelsTest {
                 "namespace and path joined with dots");
         assertEquals("ability_hotbar.category.tensura.skill.mastery",
                 MenuLabels.categoryKey(
+                        //? if 1.21.1 {
                         ResourceLocation.fromNamespaceAndPath("tensura", "skill/mastery")),
+                        //?} elif 1.20.1 {
+                        /*
+                        new ResourceLocation("tensura", "skill/mastery")),
+                        */
+                        //?}
                 "path separators become dots");
         assertEquals("ability_hotbar.tag.type.unique", MenuLabels.tagKey("type:unique"),
                 "tag separators become dots");

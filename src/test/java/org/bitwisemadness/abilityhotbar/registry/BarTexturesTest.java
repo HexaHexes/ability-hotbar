@@ -15,15 +15,45 @@ import org.junit.jupiter.api.Test;
 class BarTexturesTest {
 
     private static final ResourceLocation BAR =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("otherpack", "branded");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("otherpack", "branded");
+            */
+            //?}
     private static final ResourceLocation VANILLA_BACKGROUND =
+            //? if 1.21.1 {
             ResourceLocation.withDefaultNamespace("hud/hotbar");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("minecraft", "hud/hotbar");
+            */
+            //?}
     private static final ResourceLocation VANILLA_SELECTION =
+            //? if 1.21.1 {
             ResourceLocation.withDefaultNamespace("hud/hotbar_selection");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("minecraft", "hud/hotbar_selection");
+            */
+            //?}
     private static final ResourceLocation CUSTOM_BACKGROUND =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("otherpack", "gui/sprites/branded/background");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("otherpack", "gui/sprites/branded/background");
+            */
+            //?}
     private static final ResourceLocation CUSTOM_SELECTION =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("otherpack", "gui/sprites/branded/selection");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("otherpack", "gui/sprites/branded/selection");
+            */
+            //?}
 
     @AfterEach
     void isolate() {

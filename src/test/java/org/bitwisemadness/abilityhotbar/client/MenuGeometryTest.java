@@ -415,7 +415,13 @@ class MenuGeometryTest {
 
     private static AbilityDefinition definitionWith(ActivationType type) {
         return new AbilityDefinition("tensura.skill.gate", null,
+                //? if 1.21.1 {
                 ResourceLocation.fromNamespaceAndPath("tensura", "skill"),
+                //?} elif 1.20.1 {
+                /*
+                new ResourceLocation("tensura", "skill"),
+                */
+                //?}
                 type, java.util.List.of(),
                 ConsumptionStrategies.ALL, AmountResolvers.STATIC, Set.of(), Map.of());
     }
@@ -485,9 +491,21 @@ class MenuGeometryTest {
     void lockedPassiveMasteryRowsHideAndNothingElseDoes() {
         // owner's hide brief: only a greyed NONE row (a locked passive
         // mastery) hides; unknown unlock state never does (never-guess)
+        //? if 1.21.1 {
         ResourceLocation mastery = ResourceLocation.fromNamespaceAndPath(
+        //?} elif 1.20.1 {
+        /*
+        ResourceLocation mastery = new ResourceLocation(
+        */
+        //?}
                 "tensura", "hide_fixture_mastery");
+        //? if 1.21.1 {
         ResourceLocation caster = ResourceLocation.fromNamespaceAndPath(
+        //?} elif 1.20.1 {
+        /*
+        ResourceLocation caster = new ResourceLocation(
+        */
+        //?}
                 "tensura", "hide_fixture_caster");
         AbilityUnlocks.declare(mastery, (player, id) -> Optional.of(Boolean.FALSE));
         AbilityUnlocks.declare(caster, (player, id) -> Optional.of(Boolean.FALSE));
@@ -512,7 +530,13 @@ class MenuGeometryTest {
             AbilityUnlocks.remove(mastery);
         }
         assertFalse(AbilityMenuScreen.hiddenLockedMastery(
+                //? if 1.21.1 {
                 ResourceLocation.fromNamespaceAndPath("tensura", "hide_fixture_unknown"),
+                //?} elif 1.20.1 {
+                /*
+                new ResourceLocation("tensura", "hide_fixture_unknown"),
+                */
+                //?}
                 definitionWith(ActivationType.NONE), null),
                 "unknown unlock state never hides - never guess");
     }

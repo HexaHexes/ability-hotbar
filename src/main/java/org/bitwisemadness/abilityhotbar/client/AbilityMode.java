@@ -2,8 +2,15 @@ package org.bitwisemadness.abilityhotbar.client;
 
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
+//? if neoforge {
 import net.neoforged.neoforge.network.PacketDistributor;
+//?}
 import org.bitwisemadness.abilityhotbar.network.CycleModePayload;
+//? if 1.20.1 {
+/*
+import org.bitwisemadness.abilityhotbar.network.HotbarNetwork;
+*/
+//?}
 import org.bitwisemadness.abilityhotbar.state.BarState;
 import org.jetbrains.annotations.Nullable;
 
@@ -53,6 +60,12 @@ public final class AbilityMode {
         if (minecraft.player == null) {
             return;
         }
+        //? if 1.21.1 {
         requestFor(ClientBarState.get()).ifPresent(PacketDistributor::sendToServer);
+        //?} elif 1.20.1 {
+        /*
+        requestFor(ClientBarState.get()).ifPresent(p -> HotbarNetwork.CHANNEL.sendToServer(p));
+        */
+        //?}
     }
 }

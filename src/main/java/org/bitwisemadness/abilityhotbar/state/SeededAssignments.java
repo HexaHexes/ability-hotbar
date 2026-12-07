@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
- * <p>The owner write API for content-owned bars (hotbar#89, ADR-012 §3
+ * <p>The owner write API for content-owned bars (hotbar#89, ADR-012 Â§3
  * amendment): the mod that owns a non-assignable bar writes the verb into
  * its own cells, server-side, at any time - on join and whenever its content
  * changes. Pseudocore's curios bar is the first consumer: each filled Curios
@@ -79,7 +79,13 @@ public final class SeededAssignments {
         ResourceLocation ability = null;
         if (rawAbilityId != null) {
             try {
+                //? if 1.21.1 {
                 ability = ResourceLocation.parse(rawAbilityId.trim());
+                //?} elif 1.20.1 {
+                /*
+                ability = new ResourceLocation(rawAbilityId.trim());
+                */
+                //?}
             } catch (RuntimeException malformed) {
                 // Loud and fail-closed: the owner's literal is wrong, fix it
                 // at the call site - nothing is written.
@@ -128,8 +134,15 @@ public final class SeededAssignments {
      */
     public static void seed(ServerPlayer player, ResourceLocation barId, int slot,
             @Nullable String rawAbilityId) {
+        //? if 1.21.1 {
         BarState next = seed(player.getData(BarStateAttachments.BAR_STATE), barId, slot, rawAbilityId);
         player.setData(BarStateAttachments.BAR_STATE, next);
+        //?} elif 1.20.1 {
+        /*
+        BarState next = seed(BarStateAttachments.data(player), barId, slot, rawAbilityId);
+        BarStateAttachments.set(player, next);
+        */
+        //?}
         BarStateSync.sendSnapshot(player);
     }
 
@@ -150,9 +163,21 @@ public final class SeededAssignments {
      */
     public static void seedAll(ServerPlayer player, ResourceLocation barId, int slotCount,
             IntFunction<String> abilityForSlot) {
+        //? if 1.21.1 {
         BarState next = seedAll(player.getData(BarStateAttachments.BAR_STATE), barId, slotCount,
+        //?} elif 1.20.1 {
+        /*
+        BarState next = seedAll(BarStateAttachments.data(player), barId, slotCount,
+        */
+        //?}
                 abilityForSlot);
+        //? if 1.21.1 {
         player.setData(BarStateAttachments.BAR_STATE, next);
+        //?} elif 1.20.1 {
+        /*
+        BarStateAttachments.set(player, next);
+        */
+        //?}
         BarStateSync.sendSnapshot(player);
     }
 

@@ -22,7 +22,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * The guarded provider extraction (hotbar#83 §5/§6): plans carry exactly
+ * The guarded provider extraction (hotbar#83 Â§5/Â§6): plans carry exactly
  * what the renderer needs, a throwing provider fails closed to an empty bar
  * with one log line naming the bar (never a crash, never per-frame spam),
  * and contract violations are reported the once-per-bar way.
@@ -36,13 +36,37 @@ class ContentPlanTest {
     }
 
     private static final ResourceLocation BAR =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("pseudocore", "curios");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("pseudocore", "curios");
+            */
+            //?}
     private static final ResourceLocation OTHER =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("pseudocore", "other");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("pseudocore", "other");
+            */
+            //?}
     private static final ResourceLocation EMPTY_SPRITE =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("curios", "slot/empty_curio_slot");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("curios", "slot/empty_curio_slot");
+            */
+            //?}
     private static final ResourceLocation ICON =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("iss", "spell/fireball");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("iss", "spell/fireball");
+            */
+            //?}
 
     @BeforeEach
     @AfterEach
