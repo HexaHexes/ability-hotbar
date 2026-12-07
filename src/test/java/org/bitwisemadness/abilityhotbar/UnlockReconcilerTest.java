@@ -24,15 +24,45 @@ import org.junit.jupiter.api.Test;
 class UnlockReconcilerTest {
 
     private static final ResourceLocation BAR0 =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("tensura", "bar_0");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("tensura", "bar_0");
+            */
+            //?}
     private static final ResourceLocation BAR1 =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("tensura", "bar_1");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("tensura", "bar_1");
+            */
+            //?}
     private static final ResourceLocation LEARNED =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("tensura", "learned_skill");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("tensura", "learned_skill");
+            */
+            //?}
     private static final ResourceLocation UNLEARNED =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("tensura", "unlearned_skill");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("tensura", "unlearned_skill");
+            */
+            //?}
     private static final ResourceLocation UNKNOWN =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("tensura", "undeclared_skill");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("tensura", "undeclared_skill");
+            */
+            //?}
 
     @AfterEach
     void isolate() {
@@ -113,3 +143,4 @@ class UnlockReconcilerTest {
         }
     }
 }
+

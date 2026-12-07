@@ -4,9 +4,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.lang.reflect.Method;
+//? if neoforge {
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
+//?} elif forge {
+/*
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+*/
+//?}
 import org.junit.jupiter.api.Test;
 
 /**
@@ -36,3 +44,4 @@ class ScrollOwnershipTest {
                         + "lets Tensura's preset scrolling fire on the same notch (hotbar#106)");
     }
 }
+

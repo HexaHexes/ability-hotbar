@@ -27,7 +27,13 @@ import org.junit.jupiter.api.Test;
 class AbilityMenuGateTest {
 
     private static final ResourceLocation FIREBALL =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("tensura", "fireball");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("tensura", "fireball");
+            */
+            //?}
 
     private Registry<AbilityDefinition> previousRegistry;
 
@@ -43,7 +49,13 @@ class AbilityMenuGateTest {
 
     private static AbilityDefinition definition() {
         return new AbilityDefinition("tensura.skill.gate", null,
+                //? if 1.21.1 {
                 ResourceLocation.fromNamespaceAndPath("tensura", "skill"),
+                //?} elif 1.20.1 {
+                /*
+                new ResourceLocation("tensura", "skill"),
+                */
+                //?}
                 ActivationType.INSTANT, java.util.List.of(),
                 ConsumptionStrategies.ALL, AmountResolvers.STATIC, Set.of(), Map.of());
     }
@@ -79,3 +91,4 @@ class AbilityMenuGateTest {
                 "pre-login state reads as empty, never a crash");
     }
 }
+

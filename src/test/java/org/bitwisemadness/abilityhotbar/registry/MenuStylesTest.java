@@ -21,7 +21,13 @@ import org.junit.jupiter.api.Test;
 class MenuStylesTest {
 
     private static final ResourceLocation CUSTOM =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("otherpack", "neon_menu");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("otherpack", "neon_menu");
+            */
+            //?}
 
     @AfterEach
     void isolate() {
@@ -103,3 +109,4 @@ class MenuStylesTest {
                 "one-off palette hex literals must live in MenuStyle only");
     }
 }
+

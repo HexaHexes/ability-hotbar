@@ -25,11 +25,29 @@ import org.junit.jupiter.api.Test;
 class LoadoutPresetsTest {
 
     private static final ResourceLocation FIREBALL =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("tensura", "fireball");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("tensura", "fireball");
+            */
+            //?}
     private static final ResourceLocation HEAL =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("tensura", "heal");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("tensura", "heal");
+            */
+            //?}
     private static final ResourceLocation UNKNOWN_INERT =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("vanished", "old_art");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("vanished", "old_art");
+            */
+            //?}
     private static final ResourceLocation BAR = HotbarRegistry.builtinBarId(0);
     private static final ResourceLocation OTHER_BAR = HotbarRegistry.builtinBarId(1);
 
@@ -130,7 +148,13 @@ class LoadoutPresetsTest {
         // Unstored target bar: kept state + one explanatory note.
         BarState orphanOwned = BarState.empty(3, 1).withPresets(new LoadoutPreset[]{
                 new LoadoutPreset("elsewhere",
+                        //? if 1.21.1 {
                         ResourceLocation.fromNamespaceAndPath("nobody", "bar"),
+                        //?} elif 1.20.1 {
+                        /*
+                        new ResourceLocation("nobody", "bar"),
+                        */
+                        //?}
                         new SlotAssignment[]{SlotAssignment.empty()})});
         LoadoutPresets.RecallResult unstored = LoadoutPresets.recall(orphanOwned, "elsewhere");
         assertNotNull(unstored);
@@ -138,7 +162,13 @@ class LoadoutPresetsTest {
         assertFalse(unstored.notes().get(0).isEmpty());
 
         // A bar that lost assignability: kept state + one explanatory note.
+        //? if 1.21.1 {
         ResourceLocation closedBar = ResourceLocation.fromNamespaceAndPath("closed", "bar");
+        //?} elif 1.20.1 {
+        /*
+        ResourceLocation closedBar = new ResourceLocation("closed", "bar");
+        */
+        //?}
         HotbarRegistry.register(closedBar, "closed.bar", false);
         BarState closedOwned = new BarState(
                 new Bar[]{Bar.empty(closedBar, 3), Bar.empty(HotbarRegistry.builtinBarId(0), 3)},
@@ -225,3 +255,4 @@ class LoadoutPresetsTest {
                         BAR, new SlotAssignment[0]));
     }
 }
+

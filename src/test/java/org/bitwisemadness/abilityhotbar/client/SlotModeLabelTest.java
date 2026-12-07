@@ -19,11 +19,29 @@ import org.junit.jupiter.api.Test;
 class SlotModeLabelTest {
 
     private static final ResourceLocation MULTI =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("label_test", "multi");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("label_test", "multi");
+            */
+            //?}
     private static final ResourceLocation SINGLE =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("label_test", "single");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("label_test", "single");
+            */
+            //?}
     private static final ResourceLocation UNDECLARED =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("label_test", "undeclared");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("label_test", "undeclared");
+            */
+            //?}
 
     @BeforeAll
     static void declareModes() {
@@ -58,3 +76,4 @@ class SlotModeLabelTest {
                 "a null id is unknown, never a guessed label");
     }
 }
+

@@ -21,11 +21,29 @@ import org.junit.jupiter.api.Test;
 class CycleModeRequestTest {
 
     private static final ResourceLocation CYCLEABLE =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("tensura", "freeze");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("tensura", "freeze");
+            */
+            //?}
     private static final ResourceLocation NO_ADAPTER =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "spark");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("irons_spellbooks", "spark");
+            */
+            //?}
     private static final ResourceLocation FOREIGN_BAR =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("ability_hotbar", "bar_other");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("ability_hotbar", "bar_other");
+            */
+            //?}
 
     @AfterEach
     void tearDown() {
@@ -49,7 +67,13 @@ class CycleModeRequestTest {
     @Test
     void requestIsANoopWithoutStateBarSlotOrAdapter() {
         assertFalse(CycleModePayload.request(null,
+                //? if 1.21.1 {
                 ResourceLocation.fromNamespaceAndPath("ability_hotbar", "bar_0"), 0).isPresent(),
+                //?} elif 1.20.1 {
+                /*
+                new ResourceLocation("ability_hotbar", "bar_0"), 0).isPresent(),
+                */
+                //?}
                 "no state must produce no request");
         assertFalse(CycleModePayload.request(BarState.empty(3, 1), null, 0).isPresent(),
                 "a null bar must produce no request");
@@ -70,3 +94,4 @@ class CycleModeRequestTest {
                 "an id with no registered adapter must not send (iss/curios slots)");
     }
 }
+

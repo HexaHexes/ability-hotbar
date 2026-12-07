@@ -25,7 +25,13 @@ import org.junit.jupiter.api.Test;
 class CoreActivationCompatTest {
 
     private static final ResourceLocation FIREBALL =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("tensura", "fireball");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("tensura", "fireball");
+            */
+            //?}
     private static final UUID AIMED = UUID.fromString("069c2a2d-6f5a-4a4b-8f42-5f4e5a5b6c7d");
 
     @Test
@@ -72,10 +78,23 @@ class CoreActivationCompatTest {
     void hintedPayloadSurvivesTheWireCodec() {
         var original = CoreActivationCompat.payload(
                 FIREBALL, ActivationSource.DIRECT_SLOT, 3, 12345L, AIMED, null);
+        //? if 1.21.1 {
         var buf = io.netty.buffer.Unpooled.buffer();
+        //?} elif 1.20.1 {
+        /*
+        var buf = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+        */
+        //?}
         try {
+            //? if 1.21.1 {
             ActivateAbilityPayload.STREAM_CODEC.encode(buf, original);
             assertEquals(original, ActivateAbilityPayload.STREAM_CODEC.decode(buf));
+            //?} elif 1.20.1 {
+            /*
+            original.encode(buf);
+            assertEquals(original, ActivateAbilityPayload.decode(buf));
+            */
+            //?}
         } finally {
             buf.release();
         }
@@ -129,13 +148,28 @@ class CoreActivationCompatTest {
     void releasePayloadSurvivesTheWireCodec() {
         var original = CoreActivationCompat.releasePayload(
                 FIREBALL, ActivationSource.DIRECT_SLOT, 3, 12345L, "burst");
+        //? if 1.21.1 {
         var buf = io.netty.buffer.Unpooled.buffer();
+        //?} elif 1.20.1 {
+        /*
+        var buf = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+        */
+        //?}
         try {
+            //? if 1.21.1 {
             var codec = org.bitwisemadness.abilitycore.sync.ReleaseAbilityPayload.STREAM_CODEC;
             codec.encode(buf, original);
             assertEquals(original, codec.decode(buf));
+            //?} elif 1.20.1 {
+            /*
+
+            original.encode(buf);
+            assertEquals(original, org.bitwisemadness.abilitycore.sync.ReleaseAbilityPayload.decode(buf));
+            */
+            //?}
         } finally {
             buf.release();
         }
     }
 }
+

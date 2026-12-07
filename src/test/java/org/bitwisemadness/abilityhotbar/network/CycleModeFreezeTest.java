@@ -19,9 +19,21 @@ import org.junit.jupiter.api.Test;
 class CycleModeFreezeTest {
 
     private static final ResourceLocation ABILITY =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("freeze_test", "art");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("freeze_test", "art");
+            */
+            //?}
     private static final ResourceLocation OTHER =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("freeze_test", "other");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("freeze_test", "other");
+            */
+            //?}
 
     @Test
     void everyUnsetSlotOfTheAbilityKeepsWhatItWasShowing() {
@@ -66,3 +78,4 @@ class CycleModeFreezeTest {
         assertEquals(state, frozen, "the state passes through untouched");
     }
 }
+

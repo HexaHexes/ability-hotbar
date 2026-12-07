@@ -5,7 +5,13 @@ import java.util.Optional;
 import java.util.function.Function;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+//? if neoforge {
 import net.neoforged.neoforge.network.PacketDistributor;
+//?} elif forge {
+/*
+import net.minecraftforge.network.PacketDistributor;
+*/
+//?}
 import org.bitwisemadness.abilitycore.api.AbilityModes;
 import org.bitwisemadness.abilitycore.api.ModeContract;
 import org.bitwisemadness.abilitycore.config.ConfigDiagnostics;
@@ -69,11 +75,23 @@ public final class BarStateSync {
 
     /** Sends the player's current bar state to their client (unlock-reconciled first). */
     public static void sendSnapshot(ServerPlayer player) {
+        //? if 1.21.1 {
         BarState current = player.getData(BarStateAttachments.BAR_STATE);
+        //?} elif 1.20.1 {
+        /*
+        BarState current = BarStateAttachments.data(player);
+        */
+        //?}
         BarState effective = paddedToCeiling(UnlockReconciler.reconcile(player, current)
                 .orElse(current));
         if (effective != current) {
+            //? if 1.21.1 {
             player.setData(BarStateAttachments.BAR_STATE, effective);
+            //?} elif 1.20.1 {
+            /*
+            BarStateAttachments.set(player, effective);
+            */
+            //?}
         }
         send(player, effective);
     }
@@ -94,13 +112,26 @@ public final class BarStateSync {
     }
 
     private static void persistAndEcho(ServerPlayer player, BarState effective) {
+        //? if 1.21.1 {
         player.setData(BarStateAttachments.BAR_STATE, effective);
+        //?} elif 1.20.1 {
+        /*
+        BarStateAttachments.set(player, effective);
+        */
+        //?}
         send(player, effective);
     }
 
     /** The wire copy: the persisted state with every fillable mode projected. */
     private static void send(ServerPlayer player, BarState effective) {
+        //? if 1.21.1 {
         PacketDistributor.sendToPlayer(player, new BarStateSnapshotPayload(
+        //?} elif 1.20.1 {
+        /*
+        HotbarNetwork.CHANNEL.send(
+                PacketDistributor.PLAYER.with(() -> player), new BarStateSnapshotPayload(
+        */
+        //?}
                 hydrated(effective, id -> ModeContract.currentMode(player, id))));
     }
 
@@ -185,3 +216,4 @@ public final class BarStateSync {
         return UnlockReconciler.reconcile(player, next).orElse(next);
     }
 }
+

@@ -79,7 +79,13 @@ public final class BarAssignments {
             return Optional.of(current.withAssignment(barId, slot, null));
         }
         try {
+            //? if 1.21.1 {
             ResourceLocation id = ResourceLocation.parse(rawAbilityId.trim());
+            //?} elif 1.20.1 {
+            /*
+            ResourceLocation id = new ResourceLocation(rawAbilityId.trim());
+            */
+            //?}
             if (!AbilityBarScopes.isInScope(id, barId)) {
                 // Scoped ability, wrong bar: rejected fail-closed (#90).
                 return Optional.empty();
@@ -132,3 +138,4 @@ public final class BarAssignments {
         return Optional.of(current.withRow(barId, row));
     }
 }
+

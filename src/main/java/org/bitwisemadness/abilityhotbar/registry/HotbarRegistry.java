@@ -148,7 +148,13 @@ public final class HotbarRegistry {
         if (index < 0) {
             throw new IllegalArgumentException("built-in bar index must be >= 0, got " + index);
         }
+        //? if 1.21.1 {
         return ResourceLocation.fromNamespaceAndPath(AbilityHotbar.MOD_ID, BUILTIN_PREFIX + index);
+        //?} elif 1.20.1 {
+        /*
+        return new ResourceLocation(AbilityHotbar.MOD_ID, BUILTIN_PREFIX + index);
+        */
+        //?}
     }
 
     /**
@@ -183,7 +189,13 @@ public final class HotbarRegistry {
         if (index < 0) {
             throw new IllegalArgumentException("bar index must be >= 0, got " + index);
         }
+        //? if 1.21.1 {
         return ResourceLocation.fromNamespaceAndPath(AbilityHotbar.MOD_ID, "unidentified_" + index);
+        //?} elif 1.20.1 {
+        /*
+        return new ResourceLocation(AbilityHotbar.MOD_ID, "unidentified_" + index);
+        */
+        //?}
     }
 
     /**
@@ -194,3 +206,4 @@ public final class HotbarRegistry {
         REGISTRATIONS.clear();
     }
 }
+

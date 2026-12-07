@@ -46,7 +46,10 @@ jobs:
           # GHSA-4g8c-wm8x-jfhw is netty-handler 4.1.97 (MC 1.21.1's pin);
           # the lz4-java 1.8.0 and log4j-core 2.22.1 ids round out the
           # complete reverse-diff set, enumerated by OSV batch-query over
-          # every newly-introduced pin (template#131).
+          # every newly-introduced pin (template#131). The Stonecutter
+          # pilot tree (mob-info-common#32) adds the forge 1.20.1
+          # toolchain's log4j-core 2.8.1 advisories on top - same rule:
+          # pinned by the toolchain, not a direct dependency.
           allow-ghsas: >-
             GHSA-389x-839f-4rhx, GHSA-3p8m-j85q-pgmj, GHSA-3pxv-7cmr-fjr4,
             GHSA-3qp7-7mw8-wx86, GHSA-4265-ccf5-phj5, GHSA-4g9r-vxhx-9pgx,
@@ -61,6 +64,8 @@ jobs:
             GHSA-wxr5-93ph-8wr9, GHSA-x4gw-5cx5-pgmh, GHSA-xq3w-v528-46rv,
             GHSA-xqfj-vm6h-2x34, GHSA-xxph-c9ww-hj94,
             GHSA-4g8c-wm8x-jfhw,
+            GHSA-7rjr-3q55-vv33, GHSA-8489-44mv-ggj8, GHSA-fxph-q3j8-mv87,
+            GHSA-jfh8-c2jp-5v3q, GHSA-p6xc-xr62-6r2g, GHSA-vwqq-5vrc-xw9h,
             GHSA-343h-94h5-c4wr, GHSA-4v53-57pg-c464, GHSA-6cx8-rjf8-pr8g,
             GHSA-cmp6-m4wj-q63q, GHSA-gm45-99xc-r7wv, GHSA-mcr4-qmvw-px4g,
             GHSA-vqf4-7m7x-wgfc, GHSA-xx22-p4ch-683r, GHSA-445c-vh5m-36rj

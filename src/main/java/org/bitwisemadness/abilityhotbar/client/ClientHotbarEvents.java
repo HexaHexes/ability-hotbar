@@ -1,9 +1,18 @@
 package org.bitwisemadness.abilityhotbar.client;
 
+//? if neoforge {
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+//?} elif forge {
+/*
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+*/
+//?}
 import org.bitwisemadness.abilityhotbar.AbilityHotbar;
 import org.bitwisemadness.abilityhotbar.compat.CoreMasteryCompat;
 
@@ -14,7 +23,13 @@ import org.bitwisemadness.abilityhotbar.compat.CoreMasteryCompat;
  * <p>Registered for the physical client only, so the server never touches
  * {@link ClientBarState} or the snapshot's client-side copy.</p>
  */
+//? if 1.21.1 {
 @EventBusSubscriber(modid = AbilityHotbar.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+//?} elif 1.20.1 {
+/*
+@Mod.EventBusSubscriber(modid = AbilityHotbar.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
+*/
+//?}
 public final class ClientHotbarEvents {
 
     private ClientHotbarEvents() {
@@ -31,3 +46,4 @@ public final class ClientHotbarEvents {
         CoreMasteryCompat.reset();
     }
 }
+

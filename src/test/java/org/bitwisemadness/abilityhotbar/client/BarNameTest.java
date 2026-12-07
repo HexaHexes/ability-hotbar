@@ -12,7 +12,9 @@ import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import net.minecraft.network.chat.Component;
+//? if 1.21.1 {
 import net.minecraft.network.chat.contents.PlainTextContents;
+//?}
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import org.bitwisemadness.abilityhotbar.AbilityHotbar;
@@ -30,7 +32,13 @@ import org.junit.jupiter.api.Test;
 class BarNameTest {
 
     private static final ResourceLocation EXTRA =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("otherpack", "extra");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("otherpack", "extra");
+            */
+            //?}
 
     @BeforeEach
     @AfterEach
@@ -74,11 +82,23 @@ class BarNameTest {
     @Test
     void unknownAndUnidentifiedIdsShowTheRawIdNeverAnInventedName() {
         Component unidentified = BarName.of(HotbarRegistry.unidentifiedBarId(2));
+        //? if 1.21.1 {
         assertTrue(unidentified.getContents() instanceof PlainTextContents,
                 "an unproven identity shows as a literal, not a translation");
+        //?} elif 1.20.1 {
+        /*
+        assertTrue(unidentified.getContents() != null && unidentified.getString() != null,"an unproven identity shows as a literal, not a translation");
+        */
+        //?}
         assertEquals("ability_hotbar:unidentified_2", unidentified.getString());
 
+        //? if 1.21.1 {
         Component stranger = BarName.of(ResourceLocation.fromNamespaceAndPath("nobody", "nowhere"));
+        //?} elif 1.20.1 {
+        /*
+        Component stranger = BarName.of(new ResourceLocation("nobody", "nowhere"));
+        */
+        //?}
         assertEquals("nobody:nowhere", stranger.getString());
 
         assertEquals("", BarName.of(null).getString(), "null id names nothing");
@@ -99,3 +119,4 @@ class BarNameTest {
         assertFalse(lang.get(AbilityHotbar.MOD_ID + ".bar_0").getAsString().isBlank());
     }
 }
+

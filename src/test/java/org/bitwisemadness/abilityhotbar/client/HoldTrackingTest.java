@@ -21,7 +21,13 @@ import org.junit.jupiter.api.Test;
 class HoldTrackingTest {
 
     private static final ResourceLocation FIREBALL =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("tensura", "fireball");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("tensura", "fireball");
+            */
+            //?}
     private static final HeldActivation FIRST =
             new HeldActivation(FIREBALL, ActivationSource.DIRECT_SLOT, 3, null);
     private static final HeldActivation SECOND =
@@ -76,3 +82,4 @@ class HoldTrackingTest {
                 "a dropped record (no connection to notify) releases nothing");
     }
 }
+

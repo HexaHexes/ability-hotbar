@@ -30,13 +30,37 @@ import org.junit.jupiter.api.Test;
 class BarCyclingTest {
 
     private static final ResourceLocation EXTRA =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("otherpack", "extra");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("otherpack", "extra");
+            */
+            //?}
     private static final ResourceLocation CURIOS =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("pseudocore", "curios");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("pseudocore", "curios");
+            */
+            //?}
     private static final ResourceLocation FIREBALL =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("tensura", "fireball");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("tensura", "fireball");
+            */
+            //?}
     private static final ResourceLocation GHOST =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("tensura", "ghost_missing");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("tensura", "ghost_missing");
+            */
+            //?}
 
     /**
      * The provider fixtures register against the static registries (a
@@ -188,7 +212,7 @@ class BarCyclingTest {
 
     @Test
     void unstoredBarsWithoutAProviderCountAsEmpty() {
-        // hotbar#83 §4: a registered non-assignable bar with no provider fails
+        // hotbar#83 Â§4: a registered non-assignable bar with no provider fails
         // closed to empty - the wheel skips it rather than landing on content
         // nothing here can vouch for.
         BarState state = BarState.empty(2, 3).withAssignment(0, FIREBALL);
@@ -204,7 +228,7 @@ class BarCyclingTest {
 
     @Test
     void providerBarWithContentIsNotSkipped() {
-        // ADR-012 §5: a provider bar's emptiness is its hasContent() answer.
+        // ADR-012 Â§5: a provider bar's emptiness is its hasContent() answer.
         HotbarRegistry.register(CURIOS, "pseudocore.bar.curios", false);
         HotbarContentProviders.register(CURIOS, providerWithContent(true));
         BarState state = BarState.empty(2, 3).withAssignment(0, FIREBALL);
@@ -250,10 +274,11 @@ class BarCyclingTest {
         assertTrue(isEmpty.test(HotbarRegistry.builtinBarId(1)), "stored and untouched is empty");
         assertFalse(isEmpty.test(HotbarRegistry.builtinBarId(0)), "an assignment is content");
         // nothing stored and no provider vouches for it: fail-closed to empty
-        assertTrue(isEmpty.test(CURIOS), "an unproven bar counts as empty (hotbar#83 §4)");
+        assertTrue(isEmpty.test(CURIOS), "an unproven bar counts as empty (hotbar#83 Â§4)");
         // null state: only the stored lookup is skipped, the provider rule stands
         assertTrue(BarCycling.emptyBars(null).test(HotbarRegistry.builtinBarId(0)),
                 "no state and no provider proves nothing -> empty");
         assertFalse(BarCycling.emptyBars(state).test(null), "a null id is never a bar");
     }
 }
+

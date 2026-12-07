@@ -17,7 +17,13 @@ import org.junit.jupiter.api.Test;
 class MasteryLevelBonusTest {
 
     private static final ResourceLocation ABILITY =
+            //? if 1.21.1 {
             ResourceLocation.fromNamespaceAndPath("tensura", "fireball");
+            //?} elif 1.20.1 {
+            /*
+            new ResourceLocation("tensura", "fireball");
+            */
+            //?}
 
     @AfterEach
     void isolate() {
@@ -69,3 +75,4 @@ class MasteryLevelBonusTest {
                 "after removal the plain core level returns");
     }
 }
+
