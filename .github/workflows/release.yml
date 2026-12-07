@@ -146,7 +146,14 @@ jobs:
             # Release bodies are GitHub-native auto-generated changelogs
             # (.github/release.yml configures the categories): the notes list
             # the merged PRs since the previous release. No per-repo promo body.
+            # --target pins the tag to the commit this run checked out and
+            # built. Without it gh tags the CURRENT default-branch HEAD - and
+            # a release whose create lags the next merge's version bump tags
+            # the bumped tree while carrying the older tag name (observed in
+            # the #245/#246 cascade: the alpha.06 tags landed on the alpha.07
+            # bump commit).
             gh release create "$TAG" "$JAR" \
+              --target "$GITHUB_SHA" \
               --title "$TAG" \
               --generate-notes \
               $PRERELEASE
