@@ -110,4 +110,3 @@ class TargetHintsTest {
                 "sanity: the common resolver must not read the crosshair");
     }
 }
-

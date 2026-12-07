@@ -131,4 +131,3 @@ public final class CoreActivationCompat {
                 clientStamp, kind, params, mode != null ? mode : "");
     }
 }
-

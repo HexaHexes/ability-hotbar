@@ -216,4 +216,3 @@ public final class BarStateSync {
         return UnlockReconciler.reconcile(player, next).orElse(next);
     }
 }
-

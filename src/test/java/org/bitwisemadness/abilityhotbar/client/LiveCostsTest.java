@@ -108,4 +108,3 @@ class LiveCostsTest {
                 "after removal the baked answer returns");
     }
 }
-

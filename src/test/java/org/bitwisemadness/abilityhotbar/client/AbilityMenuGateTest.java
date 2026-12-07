@@ -91,4 +91,3 @@ class AbilityMenuGateTest {
                 "pre-login state reads as empty, never a crash");
     }
 }
-

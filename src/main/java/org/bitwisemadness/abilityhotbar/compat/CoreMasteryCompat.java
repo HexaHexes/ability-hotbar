@@ -209,4 +209,3 @@ public final class CoreMasteryCompat {
         snapshot = null;
     }
 }
-

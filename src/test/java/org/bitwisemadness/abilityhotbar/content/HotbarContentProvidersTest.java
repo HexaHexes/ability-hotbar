@@ -134,4 +134,3 @@ class HotbarContentProvidersTest {
         assertTrue(HotbarContentProviders.get(EXTRA).isEmpty());
     }
 }
-

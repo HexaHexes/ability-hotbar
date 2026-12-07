@@ -78,4 +78,3 @@ class CycleModeFreezeTest {
         assertEquals(state, frozen, "the state passes through untouched");
     }
 }
-

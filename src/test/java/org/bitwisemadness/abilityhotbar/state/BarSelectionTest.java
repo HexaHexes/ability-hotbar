@@ -128,4 +128,3 @@ class BarSelectionTest {
         assertEquals(0, BarSelection.slotAfterScroll(0, -1, 1));
     }
 }
-

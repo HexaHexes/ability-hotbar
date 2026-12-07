@@ -81,4 +81,3 @@ public final class CoreScopeCompat {
                 .map(scope -> ActivationResult.refused(ActivationOutcome.REFUSED_UNAVAILABLE));
     }
 }
-

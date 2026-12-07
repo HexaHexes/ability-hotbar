@@ -44,4 +44,3 @@ class ScrollOwnershipTest {
                         + "lets Tensura's preset scrolling fire on the same notch (hotbar#106)");
     }
 }
-

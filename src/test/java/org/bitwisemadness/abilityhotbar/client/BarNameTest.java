@@ -119,4 +119,3 @@ class BarNameTest {
         assertFalse(lang.get(AbilityHotbar.MOD_ID + ".bar_0").getAsString().isBlank());
     }
 }
-

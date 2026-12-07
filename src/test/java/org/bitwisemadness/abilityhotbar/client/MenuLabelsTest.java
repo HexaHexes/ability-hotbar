@@ -108,4 +108,3 @@ class MenuLabelsTest {
                 "the meta line never joins raw tags");
     }
 }
-

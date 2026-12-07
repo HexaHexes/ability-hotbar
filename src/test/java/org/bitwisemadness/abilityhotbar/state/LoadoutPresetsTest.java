@@ -255,4 +255,3 @@ class LoadoutPresetsTest {
                         BAR, new SlotAssignment[0]));
     }
 }
-

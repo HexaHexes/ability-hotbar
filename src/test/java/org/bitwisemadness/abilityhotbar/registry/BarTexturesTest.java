@@ -116,4 +116,3 @@ class BarTexturesTest {
                 "the duplicate check is still by id: " + conflict.getMessage());
     }
 }
-

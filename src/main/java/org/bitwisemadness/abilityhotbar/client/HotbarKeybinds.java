@@ -144,4 +144,3 @@ public final class HotbarKeybinds {
         event.register(ABILITY_MODE);
     }
 }
-

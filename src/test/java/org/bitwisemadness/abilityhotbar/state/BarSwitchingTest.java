@@ -186,4 +186,3 @@ class BarSwitchingTest {
                 "the landing bar exists and starts empty");
     }
 }
-

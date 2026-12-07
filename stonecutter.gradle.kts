@@ -33,6 +33,17 @@ stonecutter parameters {
 // why it lives here and not on the nodes). Kept out of Gradle `check` by
 // design - the static CI job is the style gate; the junit job's build stays
 // style-agnostic.
+// Files carrying versioned comments are excluded. Spotless's importOrder
+// step re-sorts contiguous import statements and drops the directive lines
+// interleaved between conditioned imports - its proposed "fix" deletes the
+// conditioning (observed on CI). The structural conflict (import order is
+// per-branch in a conditioned file) is recorded on
+// neoforge-mod-template#132 for the template; Checkstyle and SpotBugs still
+// cover the excluded files, and the whitespace steps trade away for them.
+val conditionedSources = rootProject.fileTree("src").matching {
+    include("**/*.java")
+}.filter { it.readText().contains("//?") }
+
 spotless {
     // Kotlin DSL: the Java bean getter is isEnforceCheck(), so the property
     // exposes that name (bare `enforceCheck` resolves to the package-private
@@ -42,6 +53,7 @@ spotless {
         // Minimal profile only: no formatter, so no repo-wide rewrites.
         // Trailing whitespace, final newline, deterministic import order.
         target("src/*/java/**/*.java")
+        targetExclude(conditionedSources)
         trimTrailingWhitespace()
         endWithNewline()
         importOrder()

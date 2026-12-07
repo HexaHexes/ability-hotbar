@@ -66,4 +66,3 @@ public enum BarAnchor {
         return "ability_hotbar.anchor." + name().toLowerCase(Locale.ROOT);
     }
 }
-

@@ -88,4 +88,3 @@ class CoreScopeCompatTest {
                 "exactly one scope rule per registration call");
     }
 }
-

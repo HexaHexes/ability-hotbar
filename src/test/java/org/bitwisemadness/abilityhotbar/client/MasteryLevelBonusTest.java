@@ -75,4 +75,3 @@ class MasteryLevelBonusTest {
                 "after removal the plain core level returns");
     }
 }
-

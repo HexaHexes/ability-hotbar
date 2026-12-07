@@ -281,4 +281,3 @@ class BarCyclingTest {
         assertFalse(BarCycling.emptyBars(state).test(null), "a null id is never a bar");
     }
 }
-

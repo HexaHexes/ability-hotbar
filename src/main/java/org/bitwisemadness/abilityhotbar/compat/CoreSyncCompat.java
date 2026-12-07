@@ -39,4 +39,3 @@ public final class CoreSyncCompat {
         BarStateSync.sendSnapshot(event.player());
     }
 }
-

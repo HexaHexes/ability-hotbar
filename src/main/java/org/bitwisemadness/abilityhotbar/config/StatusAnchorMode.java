@@ -48,4 +48,3 @@ public enum StatusAnchorMode {
         return "ability_hotbar.status_anchor_mode." + name().toLowerCase(Locale.ROOT);
     }
 }
-

@@ -103,4 +103,3 @@ class AbilityModeTest {
                 "a mode never conjures an assignment");
     }
 }
-

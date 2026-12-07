@@ -109,4 +109,3 @@ class MenuStylesTest {
                 "one-off palette hex literals must live in MenuStyle only");
     }
 }
-

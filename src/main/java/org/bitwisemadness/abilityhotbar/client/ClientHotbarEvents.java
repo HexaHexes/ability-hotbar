@@ -46,4 +46,3 @@ public final class ClientHotbarEvents {
         CoreMasteryCompat.reset();
     }
 }
-

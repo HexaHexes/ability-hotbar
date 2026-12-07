@@ -206,4 +206,3 @@ public final class HotbarRegistry {
         REGISTRATIONS.clear();
     }
 }
-

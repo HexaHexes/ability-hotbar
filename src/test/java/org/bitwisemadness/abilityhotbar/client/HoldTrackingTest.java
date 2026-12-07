@@ -82,4 +82,3 @@ class HoldTrackingTest {
                 "a dropped record (no connection to notify) releases nothing");
     }
 }
-

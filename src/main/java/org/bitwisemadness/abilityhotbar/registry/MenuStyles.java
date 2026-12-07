@@ -116,4 +116,3 @@ public final class MenuStyles {
     public record MenuStyleEntry(ResourceLocation id, String displayNameKey, MenuStyle style) {
     }
 }
-

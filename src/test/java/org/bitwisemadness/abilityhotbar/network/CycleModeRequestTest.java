@@ -94,4 +94,3 @@ class CycleModeRequestTest {
                 "an id with no registered adapter must not send (iss/curios slots)");
     }
 }
-

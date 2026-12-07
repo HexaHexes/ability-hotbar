@@ -160,4 +160,3 @@ class BarStateHydrationTest {
                 "the active bar keeps its own untouched slot");
     }
 }
-

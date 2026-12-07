@@ -99,4 +99,3 @@ class ActivationResolverTest {
         assertEquals(null, activation.get().mode());
     }
 }
-

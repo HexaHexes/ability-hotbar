@@ -76,4 +76,3 @@ class SlotModeLabelTest {
                 "a null id is unknown, never a guessed label");
     }
 }
-

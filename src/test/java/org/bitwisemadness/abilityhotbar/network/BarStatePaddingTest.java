@@ -54,4 +54,3 @@ class BarStatePaddingTest {
         assertEquals(ABILITY, padded.assignment(3).abilityId(), "and keeps its slots");
     }
 }
-
