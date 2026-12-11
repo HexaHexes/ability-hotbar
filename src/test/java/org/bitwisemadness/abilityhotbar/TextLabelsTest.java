@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -38,3 +39,4 @@ class TextLabelsTest {
         assertEquals("", TextLabels.title(""), "empty answers empty");
     }
 }
+//?}

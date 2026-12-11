@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import java.util.Optional;
@@ -69,3 +70,4 @@ public final class AbilityMode {
         //?}
     }
 }
+//?}

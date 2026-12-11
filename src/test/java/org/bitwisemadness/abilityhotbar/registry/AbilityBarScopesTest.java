@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.registry;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -154,3 +155,4 @@ class AbilityBarScopesTest {
         }
     }
 }
+//?}

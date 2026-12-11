@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -80,3 +81,4 @@ class SwitchToastTest {
                 "the message names the latest bar, not the first");
     }
 }
+//?}

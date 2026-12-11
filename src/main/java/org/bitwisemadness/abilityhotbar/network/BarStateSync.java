@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.network;
 
 import java.util.List;
@@ -216,3 +217,4 @@ public final class BarStateSync {
         return UnlockReconciler.reconcile(player, next).orElse(next);
     }
 }
+//?}

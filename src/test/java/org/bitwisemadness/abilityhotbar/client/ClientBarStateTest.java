@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -48,3 +49,4 @@ class ClientBarStateTest {
         assertNull(ClientBarState.get(), "a stale bar must never outlive its session");
     }
 }
+//?}

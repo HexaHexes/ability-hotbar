@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.state;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -186,3 +187,4 @@ class BarSwitchingTest {
                 "the landing bar exists and starts empty");
     }
 }
+//?}

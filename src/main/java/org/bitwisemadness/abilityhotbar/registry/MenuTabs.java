@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.registry;
 
 import java.util.List;
@@ -391,3 +392,4 @@ public final class MenuTabs {
     public record IconTexture(ResourceLocation drawWith, boolean sprite) {
     }
 }
+//?}

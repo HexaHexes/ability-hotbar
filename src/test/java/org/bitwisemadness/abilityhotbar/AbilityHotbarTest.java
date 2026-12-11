@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -19,3 +20,4 @@ class AbilityHotbarTest {
                 "mod id must be a lowercase resource location path segment");
     }
 }
+//?}

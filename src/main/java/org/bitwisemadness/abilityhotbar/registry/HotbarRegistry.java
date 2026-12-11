@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.registry;
 
 import java.util.List;
@@ -206,3 +207,4 @@ public final class HotbarRegistry {
         REGISTRATIONS.clear();
     }
 }
+//?}

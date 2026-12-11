@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.state;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -128,3 +129,4 @@ class BarSelectionTest {
         assertEquals(0, BarSelection.slotAfterScroll(0, -1, 1));
     }
 }
+//?}

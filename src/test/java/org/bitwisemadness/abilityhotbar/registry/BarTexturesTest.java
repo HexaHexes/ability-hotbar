@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.registry;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -116,3 +117,4 @@ class BarTexturesTest {
                 "the duplicate check is still by id: " + conflict.getMessage());
     }
 }
+//?}

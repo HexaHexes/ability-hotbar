@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.config;
 
 import java.util.Locale;
@@ -66,3 +67,4 @@ public enum BarAnchor {
         return "ability_hotbar.anchor." + name().toLowerCase(Locale.ROOT);
     }
 }
+//?}

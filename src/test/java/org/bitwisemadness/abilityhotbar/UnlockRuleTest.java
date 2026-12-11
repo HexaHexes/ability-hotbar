@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -31,3 +32,4 @@ class UnlockRuleTest {
                 "unknown (undeclared/abstaining/violating) must never block - never guess");
     }
 }
+//?}

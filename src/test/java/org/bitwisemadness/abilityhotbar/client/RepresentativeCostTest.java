@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -69,3 +70,4 @@ class RepresentativeCostTest {
                 "the definition path and the list path agree on the same costs");
     }
 }
+//?}

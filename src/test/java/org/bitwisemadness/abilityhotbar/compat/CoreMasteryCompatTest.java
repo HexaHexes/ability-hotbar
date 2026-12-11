@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.compat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -168,3 +169,4 @@ class CoreMasteryCompatTest {
                 bonuses);
     }
 }
+//?}

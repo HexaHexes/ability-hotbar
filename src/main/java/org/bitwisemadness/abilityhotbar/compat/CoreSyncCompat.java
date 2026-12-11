@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.compat;
 
 //? if neoforge {
@@ -39,3 +40,4 @@ public final class CoreSyncCompat {
         BarStateSync.sendSnapshot(event.player());
     }
 }
+//?}

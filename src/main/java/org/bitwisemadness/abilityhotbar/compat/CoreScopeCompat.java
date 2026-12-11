@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.compat;
 
 import java.util.Optional;
@@ -81,3 +82,4 @@ public final class CoreScopeCompat {
                 .map(scope -> ActivationResult.refused(ActivationOutcome.REFUSED_UNAVAILABLE));
     }
 }
+//?}

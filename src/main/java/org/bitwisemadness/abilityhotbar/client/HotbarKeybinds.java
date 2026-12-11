@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -144,3 +145,4 @@ public final class HotbarKeybinds {
         event.register(ABILITY_MODE);
     }
 }
+//?}

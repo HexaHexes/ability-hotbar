@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.compat;
 
 import java.util.UUID;
@@ -131,3 +132,4 @@ public final class CoreActivationCompat {
                 clientStamp, kind, params, mode != null ? mode : "");
     }
 }
+//?}

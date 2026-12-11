@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -110,3 +111,4 @@ class TargetHintsTest {
                 "sanity: the common resolver must not read the crosshair");
     }
 }
+//?}

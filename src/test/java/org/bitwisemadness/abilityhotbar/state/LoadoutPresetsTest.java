@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.state;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -255,3 +256,4 @@ class LoadoutPresetsTest {
                         BAR, new SlotAssignment[0]));
     }
 }
+//?}

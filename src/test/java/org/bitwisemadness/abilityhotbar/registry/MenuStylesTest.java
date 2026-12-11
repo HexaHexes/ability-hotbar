@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.registry;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -109,3 +110,4 @@ class MenuStylesTest {
                 "one-off palette hex literals must live in MenuStyle only");
     }
 }
+//?}

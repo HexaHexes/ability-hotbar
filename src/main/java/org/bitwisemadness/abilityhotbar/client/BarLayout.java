@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import org.bitwisemadness.abilityhotbar.config.BarAnchor;
@@ -331,3 +332,4 @@ public record BarLayout(
         return new int[] {x, y, size, size};
     }
 }
+//?}

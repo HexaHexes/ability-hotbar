@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.config;
 
 /**
@@ -63,3 +64,4 @@ public final class HotbarConfig {
         return HotbarServerConfig.MAX_HOTBAR_SLOTS.get();
     }
 }
+//?}

@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.config;
 
 import java.util.Locale;
@@ -48,3 +49,4 @@ public enum StatusAnchorMode {
         return "ability_hotbar.status_anchor_mode." + name().toLowerCase(Locale.ROOT);
     }
 }
+//?}

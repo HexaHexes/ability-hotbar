@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -82,3 +83,4 @@ class HoldTrackingTest {
                 "a dropped record (no connection to notify) releases nothing");
     }
 }
+//?}

@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 //? if neoforge {
@@ -46,3 +47,4 @@ public final class ClientHotbarEvents {
         CoreMasteryCompat.reset();
     }
 }
+//?}

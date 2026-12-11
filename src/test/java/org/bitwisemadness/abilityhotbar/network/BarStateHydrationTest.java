@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.network;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -160,3 +161,4 @@ class BarStateHydrationTest {
                 "the active bar keeps its own untouched slot");
     }
 }
+//?}

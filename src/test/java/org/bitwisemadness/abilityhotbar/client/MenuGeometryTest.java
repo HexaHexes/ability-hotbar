@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -542,3 +543,4 @@ class MenuGeometryTest {
     }
 
 }
+//?}

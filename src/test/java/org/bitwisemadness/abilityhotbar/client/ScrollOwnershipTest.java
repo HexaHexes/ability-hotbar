@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -44,3 +45,4 @@ class ScrollOwnershipTest {
                         + "lets Tensura's preset scrolling fire on the same notch (hotbar#106)");
     }
 }
+//?}

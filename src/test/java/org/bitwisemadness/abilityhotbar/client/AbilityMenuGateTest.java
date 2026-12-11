@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -91,3 +92,4 @@ class AbilityMenuGateTest {
                 "pre-login state reads as empty, never a crash");
     }
 }
+//?}

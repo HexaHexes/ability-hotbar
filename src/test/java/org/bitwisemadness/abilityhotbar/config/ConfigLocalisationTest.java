@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -147,3 +148,4 @@ class ConfigLocalisationTest {
         }
     }
 }
+//?}
