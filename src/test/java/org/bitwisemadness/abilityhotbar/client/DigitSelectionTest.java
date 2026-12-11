@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -43,3 +44,4 @@ class DigitSelectionTest {
         assertTrue(HotbarInputHandler.digitSelection(-1, 0, 9).isEmpty());
     }
 }
+//?}

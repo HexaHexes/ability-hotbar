@@ -1,4 +1,4 @@
-//? if 1.21.1 {
+//? if 1.21.1 && !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

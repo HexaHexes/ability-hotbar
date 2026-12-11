@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -103,3 +104,4 @@ class AbilityModeTest {
                 "a mode never conjures an assignment");
     }
 }
+//?}

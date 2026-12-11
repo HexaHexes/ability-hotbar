@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.compat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -88,3 +89,4 @@ class CoreScopeCompatTest {
                 "exactly one scope rule per registration call");
     }
 }
+//?}

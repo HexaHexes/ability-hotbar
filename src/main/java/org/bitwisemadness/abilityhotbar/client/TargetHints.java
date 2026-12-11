@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import java.util.UUID;
@@ -69,3 +70,4 @@ public final class TargetHints {
         return hit instanceof EntityHitResult entityHit ? entityHit.getEntity().getUUID() : null;
     }
 }
+//?}

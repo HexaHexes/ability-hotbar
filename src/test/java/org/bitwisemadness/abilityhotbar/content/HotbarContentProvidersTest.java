@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.content;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -134,3 +135,4 @@ class HotbarContentProvidersTest {
         assertTrue(HotbarContentProviders.get(EXTRA).isEmpty());
     }
 }
+//?}

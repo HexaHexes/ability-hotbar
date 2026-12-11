@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.state;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -99,3 +100,4 @@ class ActivationResolverTest {
         assertEquals(null, activation.get().mode());
     }
 }
+//?}

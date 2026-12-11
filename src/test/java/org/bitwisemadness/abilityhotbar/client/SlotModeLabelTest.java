@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -76,3 +77,4 @@ class SlotModeLabelTest {
                 "a null id is unknown, never a guessed label");
     }
 }
+//?}

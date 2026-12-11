@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.network;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -54,3 +55,4 @@ class BarStatePaddingTest {
         assertEquals(ABILITY, padded.assignment(3).abilityId(), "and keeps its slots");
     }
 }
+//?}

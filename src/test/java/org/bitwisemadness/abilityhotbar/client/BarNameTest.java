@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -119,3 +120,4 @@ class BarNameTest {
         assertFalse(lang.get(AbilityHotbar.MOD_ID + ".bar_0").getAsString().isBlank());
     }
 }
+//?}

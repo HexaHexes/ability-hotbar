@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -40,3 +41,4 @@ class CoreContractTest {
         }
     }
 }
+//?}

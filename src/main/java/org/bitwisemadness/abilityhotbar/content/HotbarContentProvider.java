@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.content;
 
 import java.util.List;
@@ -158,3 +159,4 @@ public interface HotbarContentProvider {
         return null;
     }
 }
+//?}

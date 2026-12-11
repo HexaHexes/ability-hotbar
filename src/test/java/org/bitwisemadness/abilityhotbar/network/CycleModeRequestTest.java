@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.network;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -94,3 +95,4 @@ class CycleModeRequestTest {
                 "an id with no registered adapter must not send (iss/curios slots)");
     }
 }
+//?}

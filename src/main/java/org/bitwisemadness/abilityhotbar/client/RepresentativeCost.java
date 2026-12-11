@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import java.util.List;
@@ -35,3 +36,4 @@ final class RepresentativeCost {
         return costs.isEmpty() ? null : costs.get(0);
     }
 }
+//?}

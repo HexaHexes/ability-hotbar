@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -45,3 +46,4 @@ class InputGateTest {
         assertFalse(InputGate.capturable(false, false, true, true));
     }
 }
+//?}

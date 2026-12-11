@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar;
 
 import net.minecraft.SharedConstants;
@@ -42,3 +43,4 @@ public final class VanillaBootstrapSessionListener implements LauncherSessionLis
         done = true;
     }
 }
+//?}

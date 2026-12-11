@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.state;
 
 import java.util.List;
@@ -115,3 +116,4 @@ public final class LogCapture implements AutoCloseable {
         }
     }
 }
+//?}

@@ -6,10 +6,14 @@ plugins {
     id("dev.kikugie.stonecutter")
     // Pre-register the loader toolkits on the build classpath (apply false) so
     // the per-node scripts can apply them by id without a version. Both
-    // released lines are nodes here; Loom (fabric) joins if this repo ever
-    // grows that target.
+    // released lines are nodes here; Loom is the 1.21.1-fabric node's
+    // toolkit.
     id("net.neoforged.moddev") version "2.0.148" apply false
     id("net.neoforged.moddev.legacyforge") version "2.0.148" apply false
+    // Pinned to the 1.13.6 stable release: the 1.13-SNAPSHOT line the
+    // fleet tracked was purged from the plugin repositories (the newer
+    // lines require a Java 25 daemon this repo does not run).
+    id("fabric-loom") version "1.13.6" apply false
     // The formatting gate lives on the root project. Spotless refuses targets
     // outside the project directory, and the nodes' project dir is
     // versions/<node> while the shared sources live at the repo root - a

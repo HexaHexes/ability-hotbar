@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.compat;
 
 import java.util.List;
@@ -209,3 +210,4 @@ public final class CoreMasteryCompat {
         snapshot = null;
     }
 }
+//?}

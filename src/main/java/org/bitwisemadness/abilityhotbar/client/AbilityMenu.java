@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import net.minecraft.client.Minecraft;
@@ -42,3 +43,4 @@ public final class AbilityMenu {
         return !AbilityDiscovery.entries().isEmpty();
     }
 }
+//?}

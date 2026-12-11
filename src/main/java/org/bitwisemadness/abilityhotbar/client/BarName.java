@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import java.util.Optional;
@@ -50,3 +51,4 @@ public final class BarName {
         return Component.literal(id.toString());
     }
 }
+//?}

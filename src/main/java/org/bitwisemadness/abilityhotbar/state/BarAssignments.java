@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.state;
 
 import java.util.Optional;
@@ -138,3 +139,4 @@ public final class BarAssignments {
         return Optional.of(current.withRow(barId, row));
     }
 }
+//?}

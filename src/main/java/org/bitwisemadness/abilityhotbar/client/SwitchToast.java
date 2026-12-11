@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import net.minecraft.network.chat.Component;
@@ -88,3 +89,4 @@ public final class SwitchToast {
         shownAt = 0L;
     }
 }
+//?}

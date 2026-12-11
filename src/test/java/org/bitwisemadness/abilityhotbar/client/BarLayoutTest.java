@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -444,3 +445,4 @@ class BarLayoutTest {
                 "the column keeps the anchor clearance, nothing else moves");
     }
 }
+//?}

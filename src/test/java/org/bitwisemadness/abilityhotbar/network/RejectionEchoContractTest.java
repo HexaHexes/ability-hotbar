@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.network;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -66,3 +67,4 @@ class RejectionEchoContractTest {
                 "the snapshot handler must apply to ClientBarState so echoes converge");
     }
 }
+//?}

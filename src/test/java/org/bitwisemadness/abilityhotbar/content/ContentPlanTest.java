@@ -1,3 +1,4 @@
+//? if !fabric {
 package org.bitwisemadness.abilityhotbar.content;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -489,3 +490,4 @@ class ContentPlanTest {
         }
     }
 }
+//?}
