@@ -1,4 +1,3 @@
-//? if !fabric {
 package org.bitwisemadness.abilityhotbar;
 
 import com.mojang.logging.LogUtils;
@@ -76,4 +75,3 @@ public final class UnlockReconciler {
                 current.presets()));
     }
 }
-//?}

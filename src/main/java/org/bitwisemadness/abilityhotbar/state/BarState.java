@@ -1,4 +1,4 @@
-//? if 1.21.1 && !fabric {
+//? if 1.21.1 {
 package org.bitwisemadness.abilityhotbar.state;
 
 import com.mojang.logging.LogUtils;

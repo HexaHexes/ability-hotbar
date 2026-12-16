@@ -183,4 +183,123 @@ public final class BarStateAttachments {
 }
 
 */
+//?} elif fabric {
+/*
+package org.bitwisemadness.abilityhotbar.state;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.level.saveddata.SavedData;
+import org.bitwisemadness.abilityhotbar.config.HotbarServerConfig;
+import org.bitwisemadness.abilityhotbar.registry.HotbarRegistry;
+
+/^*
+ * The fabric twin of the bar-state attachment: the same
+ * {@link #data(ServerPlayer)} read and {@link #set(ServerPlayer, BarState)}
+ * write, persisted in one world-level {@link SavedData} store keyed by
+ * player UUID - world-level is what buys the attachment's
+ * {@code copyOnDeath} for free (the store never dies with the player).
+ * Serialized through {@link BarState#CODEC} over NBT - the same schema the
+ * neoforge serializer writes, so a pack moving between loaders keeps its
+ * bars. Loads reconcile with the live registry exactly like the neoforge
+ * serializer's read; fresh entries are sized to the server ceilings.
+ ^/
+public final class BarStateAttachments {
+
+    private BarStateAttachments() {
+    }
+
+    /^* Called from the fabric entrypoint at init: nothing to wire - the store is lazy. ^/
+    public static void register() {
+    }
+
+    /^* The player's store (creates their entry on first read). ^/
+    public static BarState data(ServerPlayer player) {
+        MinecraftServer server = player.getServer();
+        if (server == null) {
+            return BarState.empty(HotbarServerConfig.maxSlots(),
+                    HotbarServerConfig.maxHotbarCount())
+                    .reconciledWith(HotbarRegistry.all());
+        }
+        return Store.get(server).data(player.getUUID());
+    }
+
+    /^* Persists the accepted state (the assignment write path). ^/
+    public static void set(ServerPlayer player, BarState state) {
+        MinecraftServer server = player.getServer();
+        if (server == null) {
+            return;
+        }
+        Store.get(server).set(player.getUUID(), state);
+    }
+
+    /^* The world-level store (one save file under {@code data/}). ^/
+    public static final class Store extends SavedData {
+        private static final String FILE_ID = "ability_hotbar_bar_state";
+
+        private final Map<String, BarState> byPlayer = new HashMap<>();
+
+        public Store() {
+        }
+
+        public static Store get(MinecraftServer server) {
+            return server.overworld().getDataStorage().computeIfAbsent(
+                    new SavedData.Factory<>(Store::new, Store::load,
+                            DataFixTypes.SAVED_DATA_MAP_DATA),
+                    FILE_ID);
+        }
+
+        public static Store load(CompoundTag root, HolderLookup.Provider provider) {
+            Store store = new Store();
+            ListTag players = root.getList("players", Tag.TAG_COMPOUND);
+            for (int i = 0; i < players.size(); i++) {
+                CompoundTag entry = players.getCompound(i);
+                BarState.CODEC.parse(NbtOps.INSTANCE, entry.get("state"))
+                        .resultOrPartial(error -> System.err.println(
+                                "[ability_hotbar] bar state for " + entry.getString("uuid")
+                                        + " is invalid - ignored: " + error))
+                        .ifPresent(state -> store.byPlayer.put(entry.getString("uuid"),
+                                state.reconciledWith(HotbarRegistry.all())));
+            }
+            return store;
+        }
+
+        @Override
+        public CompoundTag save(CompoundTag root, HolderLookup.Provider provider) {
+            ListTag players = new ListTag();
+            for (Map.Entry<String, BarState> entry : byPlayer.entrySet()) {
+                CompoundTag playerTag = new CompoundTag();
+                playerTag.putString("uuid", entry.getKey());
+                playerTag.put("state", (CompoundTag) BarState.CODEC.encodeStart(
+                        NbtOps.INSTANCE, entry.getValue()).getOrThrow());
+                players.add(playerTag);
+            }
+            root.put("players", players);
+            return root;
+        }
+
+        public BarState data(UUID player) {
+            setDirty();
+            return byPlayer.computeIfAbsent(player.toString(),
+                    k -> BarState.empty(HotbarServerConfig.maxSlots(),
+                            HotbarServerConfig.maxHotbarCount())
+                            .reconciledWith(HotbarRegistry.all()));
+        }
+
+        public void set(UUID player, BarState state) {
+            byPlayer.put(player.toString(), state);
+            setDirty();
+        }
+    }
+}
+*/
 //?}
