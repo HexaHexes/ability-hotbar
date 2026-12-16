@@ -8,10 +8,12 @@
   "license": "${mod_license}",
   "environment": "*",
   "entrypoints": {
-    "main": ["org.bitwisemadness.abilityhotbar.fabric.AbilityHotbarFabric"]
+    "main": ["org.bitwisemadness.abilityhotbar.fabric.AbilityHotbarFabric"],
+    "client": ["org.bitwisemadness.abilityhotbar.fabric.AbilityHotbarFabricClient"]
   },
   "depends": {
     "fabricloader": ">=${deps_fabric_loader}",
+    "fabric-api": "*",
     "minecraft": "${minecraft_version_range}"
   }
 }

@@ -1,4 +1,3 @@
-//? if !fabric {
 package org.bitwisemadness.abilityhotbar.state;
 
 import com.mojang.logging.LogUtils;
@@ -135,7 +134,12 @@ public final class SeededAssignments {
      */
     public static void seed(ServerPlayer player, ResourceLocation barId, int slot,
             @Nullable String rawAbilityId) {
-        //? if 1.21.1 {
+        //? if fabric {
+        /*
+        BarState next = seed(BarStateAttachments.data(player), barId, slot, rawAbilityId);
+        BarStateAttachments.set(player, next);
+        */
+        //?} elif 1.21.1 {
         BarState next = seed(player.getData(BarStateAttachments.BAR_STATE), barId, slot, rawAbilityId);
         player.setData(BarStateAttachments.BAR_STATE, next);
         //?} elif 1.20.1 {
@@ -164,7 +168,11 @@ public final class SeededAssignments {
      */
     public static void seedAll(ServerPlayer player, ResourceLocation barId, int slotCount,
             IntFunction<String> abilityForSlot) {
-        //? if 1.21.1 {
+        //? if fabric {
+        /*
+        BarState next = seedAll(BarStateAttachments.data(player), barId, slotCount,
+        */
+        //?} elif 1.21.1 {
         BarState next = seedAll(player.getData(BarStateAttachments.BAR_STATE), barId, slotCount,
         //?} elif 1.20.1 {
         /*
@@ -172,7 +180,11 @@ public final class SeededAssignments {
         */
         //?}
                 abilityForSlot);
-        //? if 1.21.1 {
+        //? if fabric {
+        /*
+        BarStateAttachments.set(player, next);
+        */
+        //?} elif 1.21.1 {
         player.setData(BarStateAttachments.BAR_STATE, next);
         //?} elif 1.20.1 {
         /*
@@ -246,4 +258,3 @@ public final class SeededAssignments {
         return Optional.empty();
     }
 }
-//?}
