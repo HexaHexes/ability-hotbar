@@ -1,4 +1,4 @@
-//? if 1.21.1 && !fabric {
+//? if 1.21.1 {
 package org.bitwisemadness.abilityhotbar.state;
 
 import com.mojang.serialization.Codec;
@@ -8,7 +8,9 @@ import java.util.Arrays;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
+//? if !fabric {
 import org.bitwisemadness.abilitycore.config.ConfigDiagnostics;
+//?}
 import org.bitwisemadness.abilityhotbar.config.HotbarServerConfig;
 import org.jetbrains.annotations.Nullable;
 
@@ -41,8 +43,14 @@ public record LoadoutPreset(String name, ResourceLocation barId,
      * synced: clients read the same value the server enforces.
      */
     public static int maxNameLength() {
+        //? if fabric {
+        /*
+        return HotbarServerConfig.maxPresetNameLength();
+        */
+        //?} else {
         return ConfigDiagnostics.readOrDefault("hotbar.maxPresetNameLength",
                 () -> HotbarServerConfig.MAX_PRESET_NAME_LENGTH.get(), MAX_NAME_LENGTH);
+        //?}
     }
 
     public LoadoutPreset {
