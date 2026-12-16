@@ -1,4 +1,3 @@
-//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import org.bitwisemadness.abilityhotbar.state.BarState;
@@ -39,4 +38,3 @@ public final class ClientBarState {
         current = null;
     }
 }
-//?}

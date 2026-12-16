@@ -63,6 +63,10 @@ tasks.withType(JavaCompile).configureEach {
 // fabric surface lands in a later phase).
 repositories {
     mavenCentral()
+    // fabric-api resolves from Fabric's maven (the 2h-2b snapshot sync
+    // rides its networking module; the pin tracks the newest 1.21.1 line,
+    // the same one core and pseudocore pin).
+    maven { url = 'https://maven.fabricmc.net/' }
     // The core contracts (GitHub Packages) - the fabric twin of the
     // neoforge node's AbilityCorePackages repo block.
     maven {
@@ -79,6 +83,11 @@ dependencies {
     minecraft "com.mojang:minecraft:${mc}"
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${property('deps.fabric_loader')}"
+    // The snapshot sync's S2C send (ServerPlayNetworking) + the client
+    // receiver (ClientPlayNetworking) ride fabric-api's networking module.
+    // Required at runtime on both sides (the server sends, the client
+    // receives), so the metadata template depends on it too.
+    modImplementation "net.fabricmc.fabric-api:fabric-api:0.116.19+1.21.1"
     // Shared ability contracts from the core repo (GitHub Packages): the
     // fabric line carries the full api package since core 1.1.1-alpha.16
     // (the 2d release). modImplementation: core is a required runtime dep,

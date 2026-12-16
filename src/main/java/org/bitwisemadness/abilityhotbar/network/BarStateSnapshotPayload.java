@@ -80,4 +80,45 @@ public record BarStateSnapshotPayload(BarState state) {
 }
 
 */
+//?} elif fabric {
+/*
+package org.bitwisemadness.abilityhotbar.network;
+
+import io.netty.buffer.ByteBuf;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import org.bitwisemadness.abilityhotbar.client.ClientBarState;
+import org.bitwisemadness.abilityhotbar.state.BarState;
+
+/^*
+ * Server-to-client full bar-state snapshot (REQ-HOT-14, ADR-003) - the
+ * fabric arm. The same record as the neoforge arm over the shared
+ * {@link BarState#STREAM_CODEC}; the fabric receiver hands the payload
+ * here, and the hop to the cache runs through the client's executor
+ * (the receiver itself is already on the render thread; the executor hop
+ * mirrors the neoforge arm's enqueueWork shape). The client cache is
+ * replaced wholesale - the server is the only source of truth.
+ ^/
+public record BarStateSnapshotPayload(BarState state) implements CustomPacketPayload {
+
+    public static final Type<BarStateSnapshotPayload> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath("ability_hotbar", "bar_state_snapshot"));
+
+    public static final StreamCodec<ByteBuf, BarStateSnapshotPayload> STREAM_CODEC =
+            BarState.STREAM_CODEC.map(BarStateSnapshotPayload::new, BarStateSnapshotPayload::state);
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+
+    /^* Client handler: store the snapshot. Only ever invoked on a physical client. ^/
+    public static void handle(BarStateSnapshotPayload payload, ClientPlayNetworking.Context context) {
+        context.client().execute(() -> ClientBarState.set(payload.state()));
+    }
+}
+
+*/
 //?}
