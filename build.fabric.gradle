@@ -63,12 +63,28 @@ tasks.withType(JavaCompile).configureEach {
 // fabric surface lands in a later phase).
 repositories {
     mavenCentral()
+    // The core contracts (GitHub Packages) - the fabric twin of the
+    // neoforge node's AbilityCorePackages repo block.
+    maven {
+        name = 'AbilityCorePackages'
+        url = uri('https://maven.pkg.github.com/HexaHexes/ability-core')
+        credentials {
+            username = System.getenv('GITHUB_ACTOR') ?: project.findProperty('gpr.user')
+            password = System.getenv('GITHUB_TOKEN') ?: project.findProperty('gpr.key')
+        }
+    }
 }
 
 dependencies {
     minecraft "com.mojang:minecraft:${mc}"
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${property('deps.fabric_loader')}"
+    // Shared ability contracts from the core repo (GitHub Packages): the
+    // fabric line carries the full api package since core 1.1.1-alpha.16
+    // (the 2d release). modImplementation: core is a required runtime dep,
+    // resolved as a separate mod, never bundled; loom remaps the
+    // intermediary-published jar onto this node's mappings.
+    modImplementation 'org.bitwisemadness.abilitycore:ability_core:fabric-1.21.1-1.1.1-alpha.16'
 
     testImplementation platform('org.junit:junit-bom:5.10.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'

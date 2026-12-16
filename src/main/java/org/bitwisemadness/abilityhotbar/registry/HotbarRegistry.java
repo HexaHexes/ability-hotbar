@@ -1,11 +1,9 @@
-//? if !fabric {
 package org.bitwisemadness.abilityhotbar.registry;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.resources.ResourceLocation;
-import org.bitwisemadness.abilityhotbar.AbilityHotbar;
 
 /**
  * The hotbar registration API mods call at setup (ADR-012, hotbar#77).
@@ -71,9 +69,9 @@ public final class HotbarRegistry {
         if (id == null) {
             throw new IllegalArgumentException("hotbar id must not be null");
         }
-        if (id.getNamespace().equals(AbilityHotbar.MOD_ID)) {
+        if (id.getNamespace().equals("ability_hotbar")) {
             throw new IllegalArgumentException(
-                    "namespace '" + AbilityHotbar.MOD_ID + "' is reserved for built-in bars: " + id);
+                    "namespace '" + "ability_hotbar" + "' is reserved for built-in bars: " + id);
         }
         if (displayNameKey == null || displayNameKey.isBlank()) {
             throw new IllegalArgumentException("display name key must not be blank for " + id);
@@ -129,7 +127,7 @@ public final class HotbarRegistry {
 
     /** True for the positional built-in ids {@code ability_hotbar:bar_N}. */
     public static boolean isBuiltin(ResourceLocation id) {
-        if (id == null || !id.getNamespace().equals(AbilityHotbar.MOD_ID)) {
+        if (id == null || !id.getNamespace().equals("ability_hotbar")) {
             return false;
         }
         String path = id.getPath();
@@ -150,10 +148,10 @@ public final class HotbarRegistry {
             throw new IllegalArgumentException("built-in bar index must be >= 0, got " + index);
         }
         //? if 1.21.1 {
-        return ResourceLocation.fromNamespaceAndPath(AbilityHotbar.MOD_ID, BUILTIN_PREFIX + index);
+        return ResourceLocation.fromNamespaceAndPath("ability_hotbar", BUILTIN_PREFIX + index);
         //?} elif 1.20.1 {
         /*
-        return new ResourceLocation(AbilityHotbar.MOD_ID, BUILTIN_PREFIX + index);
+        return new ResourceLocation("ability_hotbar", BUILTIN_PREFIX + index);
         */
         //?}
     }
@@ -191,10 +189,10 @@ public final class HotbarRegistry {
             throw new IllegalArgumentException("bar index must be >= 0, got " + index);
         }
         //? if 1.21.1 {
-        return ResourceLocation.fromNamespaceAndPath(AbilityHotbar.MOD_ID, "unidentified_" + index);
+        return ResourceLocation.fromNamespaceAndPath("ability_hotbar", "unidentified_" + index);
         //?} elif 1.20.1 {
         /*
-        return new ResourceLocation(AbilityHotbar.MOD_ID, "unidentified_" + index);
+        return new ResourceLocation("ability_hotbar", "unidentified_" + index);
         */
         //?}
     }
@@ -207,4 +205,3 @@ public final class HotbarRegistry {
         REGISTRATIONS.clear();
     }
 }
-//?}

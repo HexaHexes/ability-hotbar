@@ -1,4 +1,3 @@
-//? if !fabric {
 package org.bitwisemadness.abilityhotbar.registry;
 
 import com.mojang.logging.LogUtils;
@@ -164,4 +163,3 @@ public final class HotbarStyles {
         }
     }
 }
-//?}

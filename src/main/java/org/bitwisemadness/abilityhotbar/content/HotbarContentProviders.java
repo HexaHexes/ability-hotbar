@@ -1,4 +1,3 @@
-//? if !fabric {
 package org.bitwisemadness.abilityhotbar.content;
 
 import com.mojang.logging.LogUtils;
@@ -179,4 +178,3 @@ public final class HotbarContentProviders {
         PROVIDERS.clear();
     }
 }
-//?}
