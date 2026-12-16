@@ -1,4 +1,3 @@
-//? if !fabric {
 package org.bitwisemadness.abilityhotbar.registry;
 
 import java.util.Map;
@@ -87,4 +86,3 @@ public final class AbilityBarScopes {
         SCOPES.clear();
     }
 }
-//?}
