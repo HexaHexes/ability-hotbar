@@ -1,4 +1,3 @@
-//? if !fabric {
 package org.bitwisemadness.abilityhotbar.state;
 
 import java.util.List;
@@ -81,4 +80,3 @@ public final class ActivationResolver {
             @Nullable String mode) {
     }
 }
-//?}
