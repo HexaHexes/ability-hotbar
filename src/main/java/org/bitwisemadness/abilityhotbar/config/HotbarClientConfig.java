@@ -465,10 +465,12 @@ package org.bitwisemadness.abilityhotbar.config;
  * <p>The readers are the fabric consumers' read surface: the spec arms'
  * static spec fields stay loader-side, and each consumer's fabric branch
  * swaps {@code FIELD.get()} for the same-named camelCase reader. The
- * menu-screen write-backs (the persisted tab/filter/style preferences,
- * {@code SPEC.save()} on the spec loaders) have no fabric equivalent
- * until the menu's fabric phase designs one - the file is read-only
- * here.
+ * menu-screen write-backs (the persisted tab/filter/style preferences)
+ * ride the session holders below: memory only, seeded by the file's
+ * answer, so a preference survives reopen within the session and resets
+ * on relaunch. The file stays read-only ON DISK (the hand-edited
+ * override layer's contract, 2h-3b) - a disk write-back is the named
+ * future increment.
  ^/
 public final class HotbarClientConfig {
 
@@ -587,6 +589,38 @@ public final class HotbarClientConfig {
         return override != null ? override : fallback;
     }
 
+    /^*
+     * The menu screen's session preferences (the 2h-3f write-back seam):
+     * the four values the menu writes live in memory, seeded by the
+     * file's answer on first read - the JSON stays read-only on disk, so
+     * a preference survives reopen within the session and resets to the
+     * file (or the shipped default) on relaunch. Client thread only.
+     ^/
+    private static String sessionMenuTab;
+    private static String sessionMenuSubCategory;
+    private static String sessionMenuStyle;
+    private static String sessionBarStyles;
+
+    /^* Records the last menu tab (empty = the All tab); memory only. ^/
+    public static void setMenuTab(String value) {
+        sessionMenuTab = value == null ? "" : value;
+    }
+
+    /^* Records the last subcategory pair; memory only. ^/
+    public static void setMenuSubCategory(String value) {
+        sessionMenuSubCategory = value == null ? "" : value;
+    }
+
+    /^* Records the active menu style id (empty = built-in); memory only. ^/
+    public static void setMenuStyle(String value) {
+        sessionMenuStyle = value == null ? "" : value;
+    }
+
+    /^* Records the per-bar hotbar styles string; memory only. ^/
+    public static void setBarStyles(String value) {
+        sessionBarStyles = value == null ? "" : value;
+    }
+
     /^* Preferred slots per hotbar bar (clamped to the server's maxSlots downstream): default 9. ^/
     public static int slotsPerBar() {
         return intOr("display.slotsPerBar", 9);
@@ -609,12 +643,13 @@ public final class HotbarClientConfig {
 
     /^* Last menu tab chosen in the ability menu (empty = the All tab). ^/
     public static String menuTab() {
-        return stringOr("menu.lastTab", "");
+        return sessionMenuTab != null ? sessionMenuTab : stringOr("menu.lastTab", "");
     }
 
     /^* Last subcategory filter chosen in the ability menu (empty = no filter). ^/
     public static String menuSubCategory() {
-        return stringOr("menu.lastSubCategory", "");
+        return sessionMenuSubCategory != null ? sessionMenuSubCategory
+                : stringOr("menu.lastSubCategory", "");
     }
 
     /^* Description pane lines scrolled per wheel notch: default 16. ^/
@@ -629,12 +664,12 @@ public final class HotbarClientConfig {
 
     /^* The ability menu's style id (empty = the built-in style). ^/
     public static String menuStyle() {
-        return stringOr("menu.style", "");
+        return sessionMenuStyle != null ? sessionMenuStyle : stringOr("menu.style", "");
     }
 
     /^* Per-bar hotbar styles as barId=styleId pairs separated by ';' (empty = vanilla default). ^/
     public static String barStyles() {
-        return stringOr("menu.barStyles", "");
+        return sessionBarStyles != null ? sessionBarStyles : stringOr("menu.barStyles", "");
     }
 
     /^* Bar orientation: true = horizontal, false = vertical. Default true. ^/

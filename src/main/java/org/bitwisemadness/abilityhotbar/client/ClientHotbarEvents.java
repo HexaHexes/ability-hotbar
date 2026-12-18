@@ -54,6 +54,7 @@ public final class ClientHotbarEvents {
 package org.bitwisemadness.abilityhotbar.client;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import org.bitwisemadness.abilityhotbar.compat.CoreMasteryCompat;
 
 /^*
  * Client-only lifecycle hooks for the bar state cache - the fabric arm.
@@ -61,11 +62,10 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
  * the client entrypoint calls {@link #register}, which binds
  * {@code ClientPlayConnectionEvents.DISCONNECT}.
  *
- * <p>The mastery half of the spec arms' logout hook
- * ({@code CoreMasteryCompat.reset()}) has no fabric branch: the mastery
- * snapshot rides core's {@code sync} package, absent from core's fabric
- * jar - there is no snapshot to reset, so the disconnect clears exactly
- * the bar cache. The next world must never read the old world's state
+ * <p>The mastery half of the spec arms' logout hook rides
+ * {@code CoreMasteryCompat.reset()}: core 2t shipped the sync package on
+ * fabric, so a world's answered snapshot exists here too and must clear
+ * with the bar cache - the next world never reads the old world's levels
  * (Technomagy PR #13 review).</p>
  ^/
 public final class ClientHotbarEvents {
@@ -78,9 +78,10 @@ public final class ClientHotbarEvents {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> onLoggingOut());
     }
 
-    /^* Drops the cached bar state when leaving a world. ^/
+    /^* Drops the cached bar state and the mastery snapshot on leaving. ^/
     static void onLoggingOut() {
         ClientBarState.clear();
+        CoreMasteryCompat.reset();
     }
 }
 

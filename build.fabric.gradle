@@ -90,11 +90,12 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:0.116.19+1.21.1"
     // Shared ability contracts from the core repo (GitHub Packages): the
     // fabric line carries the full api package since core 1.1.1-alpha.16
-    // (the 2d release), and 1.1.1-alpha.18 (core 2s) adds discovery - the
-    // HUD's definition lookups ride it. modImplementation: core is a
-    // required runtime dep, resolved as a separate mod, never bundled;
-    // loom remaps the intermediary-published jar onto this node's mappings.
-    modImplementation 'org.bitwisemadness.abilitycore:ability_core:fabric-1.21.1-1.1.1-alpha.18'
+    // (the 2d release), discovery since 1.1.1-alpha.18 (2s), and the sync
+    // package (the mastery query the menu pane rides) since 1.1.1-alpha.19
+    // (2t). modImplementation: core is a required runtime dep, resolved as
+    // a separate mod, never bundled; loom remaps the intermediary-published
+    // jar onto this node's mappings.
+    modImplementation 'org.bitwisemadness.abilitycore:ability_core:fabric-1.21.1-1.1.1-alpha.19'
 
     testImplementation platform('org.junit:junit-bom:5.10.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'
