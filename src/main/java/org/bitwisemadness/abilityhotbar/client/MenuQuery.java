@@ -1,4 +1,3 @@
-//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import java.util.ArrayList;
@@ -382,4 +381,3 @@ public final class MenuQuery {
         return out;
     }
 }
-//?}

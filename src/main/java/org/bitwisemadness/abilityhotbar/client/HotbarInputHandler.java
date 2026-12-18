@@ -740,10 +740,11 @@ import org.bitwisemadness.abilityhotbar.state.BarSwitching;
  * stays spec-loader-only until core ships that package on fabric. The keys
  * still select (the mod's own {@link SelectSlotPayload}) and switch bars;
  * a cast resolves to nothing, so the inert clicks are drained and no hold
- * is ever recorded (there is no wire to release one on). The menu key is
- * drained inertly for the same reason - the menu screen is phase 3f. The
- * mode toggle keeps its wire: {@link CycleModePayload}'s fabric arm and
- * core's mode-change contract are live (core 2d).</p>
+ * is ever recorded (there is no wire to release one on). The menu key
+ * opens the screen through {@link AbilityMenu} (2h-3f - the menu screen's
+ * fabric arm; core 2s un-gated discovery, its open gate). The mode toggle
+ * keeps its wire: {@link CycleModePayload}'s fabric arm and core's
+ * mode-change contract are live (core 2d).</p>
  *
  * <p>Scroll ownership caveat (documented, untestable headlessly): the spec
  * arms claim the chord at {@code HIGHEST} priority against Architectury's
@@ -807,7 +808,7 @@ public final class HotbarInputHandler {
             // inert: the cast rides core's sync payloads (absent on fabric)
         }
         while (HotbarKeybinds.OPEN_MENU.consumeClick()) {
-            // inert: the menu screen is phase 3f
+            AbilityMenu.open();
         }
         while (HotbarKeybinds.ABILITY_MODE.consumeClick()) {
             AbilityMode.toggle();

@@ -14,8 +14,9 @@ import org.slf4j.Logger;
  * ever fire on the logical server - in singleplayer the integrated
  * server shares this JVM), while the S2C receiver lives in the client
  * entrypoint. The client surface (keybinds, input, HUD, the addon-bar
- * draw) lives there too - phase 2h-3cde; the menu screen stays deferred
- * on core's fabric sync/discovery gaps (2h-3f).
+ * draw) lives there too - phase 2h-3cde, and the menu screen rides there
+ * as well since 2h-3f (core 2t's sync package + 2s's discovery un-gated
+ * its last dependencies).
  ^/
 public final class AbilityHotbarFabric implements ModInitializer {
 

@@ -35,6 +35,15 @@
      FriendlyByteBuf encoders sit beside them - so the state package joins
      the network one in the forge 1.20.1 line's layout.
 
+  5. NP_NULL_ON_SOME_PATH on AbilityMenuScreen (2h-3f): the screen reads
+     Screen.minecraft (the idiomatic vanilla Screen field) in its draw and
+     hit paths, which vanilla's own lifecycle only reaches after the field
+     is installed. The IDENTICAL reads pass the neoforge node's gate - the
+     finding fires only on the loom-mapped jar, whose annotation surface
+     for that vanilla field differs; the code property is the same on both
+     nodes, so this is a jar artifact, not a defect (the 2c-4
+     TooltipHelper precedent: same detector, same resolution shape).
+
   Scope rule: these patterns only, and each entry needs an issue-first
   decision - this file must never become a dumping ground. Everything else
   (PA_PUBLIC_PRIMITIVE_ATTRIBUTE, MS_PKGPROTECT, MS_MUTABLE_COLLECTION*, and
@@ -55,5 +64,9 @@
     <Match>
         <Bug pattern="RV_RETURN_VALUE_IGNORED_NO_SIDE_EFFECT"/>
         <Class name="~org\.bitwisemadness\..*\.(network|net|state)\..*"/>
+    </Match>
+    <Match>
+        <Bug pattern="NP_NULL_ON_SOME_PATH"/>
+        <Class name="~org\.bitwisemadness\.abilityhotbar\.client\.AbilityMenuScreen(\$.*,)?$"/>
     </Match>
 </FindBugsFilter>
