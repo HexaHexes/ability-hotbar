@@ -1,4 +1,3 @@
-//? if !fabric {
 package org.bitwisemadness.abilityhotbar.state;
 
 import com.mojang.logging.LogUtils;
@@ -105,4 +104,3 @@ public final class BarSwitching {
                 : state;
     }
 }
-//?}

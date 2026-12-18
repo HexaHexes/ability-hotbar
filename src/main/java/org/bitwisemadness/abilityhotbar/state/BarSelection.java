@@ -1,4 +1,3 @@
-//? if !fabric {
 package org.bitwisemadness.abilityhotbar.state;
 
 import java.util.Optional;
@@ -76,4 +75,3 @@ public final class BarSelection {
         return scrollDeltaY > 0 ? -1 : 1;
     }
 }
-//?}

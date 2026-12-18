@@ -1,4 +1,3 @@
-//? if !fabric {
 package org.bitwisemadness.abilityhotbar.state;
 
 import java.util.ArrayList;
@@ -126,6 +125,7 @@ public final class LoadoutPresets {
         return new RecallResult(next, barId, notes);
     }
 
+    //? if !fabric {
     /**
      * Server-side diagnostics for entries that will not activate as stored:
      * provider-absent ids render inert (preserved by design), and provably
@@ -147,5 +147,5 @@ public final class LoadoutPresets {
         }
         return notes;
     }
+    //?}
 }
-//?}

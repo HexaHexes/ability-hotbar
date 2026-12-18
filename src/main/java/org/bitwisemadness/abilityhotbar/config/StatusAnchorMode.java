@@ -1,4 +1,3 @@
-//? if !fabric {
 package org.bitwisemadness.abilityhotbar.config;
 
 import java.util.Locale;
@@ -14,9 +13,9 @@ import net.neoforged.neoforge.common.TranslatableEnum;
  * <p>Only read when {@code display.anchor} is {@code aboveStatus}; every other
  * anchor ignores it.</p>
  */
-//? if 1.21.1 {
+//? if 1.21.1 && !fabric {
 public enum StatusAnchorMode implements TranslatableEnum {
-//?} elif 1.20.1 {
+//?} else {
 /*
 public enum StatusAnchorMode {
 */
@@ -37,7 +36,7 @@ public enum StatusAnchorMode {
      * Shows this mode's translated name on the config screen's cycle button
      * instead of the raw enum constant (e.g. {@code DYNAMIC}).
      */
-    //? if 1.21.1 {
+    //? if 1.21.1 && !fabric {
     @Override
     //?}
     public Component getTranslatedName() {
@@ -49,4 +48,3 @@ public enum StatusAnchorMode {
         return "ability_hotbar.status_anchor_mode." + name().toLowerCase(Locale.ROOT);
     }
 }
-//?}

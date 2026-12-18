@@ -434,4 +434,309 @@ public final class HotbarClientConfig {
 }
 
 */
+//?} elif fabric {
+/*
+package org.bitwisemadness.abilityhotbar.config;
+
+/^*
+ * Client-side display preferences (REQ-CFG-01/02) - the fabric arm: the
+ * same thirty values as the spec arms, backed by the SAME
+ * {@code config/ability_hotbar.json} file the server arm reads. The
+ * shared file's shape is the dotted TOML keys mapped to nested JSON
+ * objects - one top-level section per key domain: the server ceilings
+ * under {@code hotbar} (the server arm's keys), the client display
+ * preferences under {@code display}, and the client menu preferences
+ * under {@code menu}. No extra nesting is introduced: the JSON mirrors
+ * the spec config's key tree, so a value moves between loaders without
+ * renaming.
+ *
+ * <p>Read once at init from the entrypoint, which runs on both physical
+ * sides - the client values are only ever read by client code paths, the
+ * same contract the spec arms' CLIENT config carries (a dedicated server
+ * never loads that spec). Every key is optional: an absent or unreadable
+ * file leaves every shipped default standing, and a wrong-typed value
+ * logs and falls back - the loud-but-safe contract the other fabric
+ * config arms use. The spec arms' ranges are documentation here: the
+ * file is hand-edited by the player who owns its sanity, and the
+ * load-bearing preferences clamp downstream (the render size reads
+ * through {@link HotbarConfig} against the server ceiling) - the JSON
+ * layer never widens server policy.
+ *
+ * <p>The readers are the fabric consumers' read surface: the spec arms'
+ * static spec fields stay loader-side, and each consumer's fabric branch
+ * swaps {@code FIELD.get()} for the same-named camelCase reader. The
+ * menu-screen write-backs (the persisted tab/filter/style preferences,
+ * {@code SPEC.save()} on the spec loaders) have no fabric equivalent
+ * until the menu's fabric phase designs one - the file is read-only
+ * here.
+ ^/
+public final class HotbarClientConfig {
+
+    private HotbarClientConfig() {
+    }
+
+    /^* Whether the override file was loaded (the entrypoint logs once). ^/
+    private static com.google.gson.JsonObject fabricOverrides;
+
+    /^* Called from the fabric entrypoint at init. ^/
+    public static void register() {
+        try {
+            var path = net.fabricmc.loader.api.FabricLoader.getInstance()
+                    .getConfigDir().resolve("ability_hotbar.json");
+            if (!java.nio.file.Files.exists(path)) {
+                return;
+            }
+            try (var reader = java.nio.file.Files.newBufferedReader(path)) {
+                fabricOverrides = com.google.gson.JsonParser.parseReader(reader)
+                        .getAsJsonObject();
+            }
+        } catch (Exception configNoise) {
+            System.err.println("[ability_hotbar] the fabric config overrides"
+                    + " are unreadable; the defaults stand: " + configNoise);
+        }
+    }
+
+    private static com.google.gson.JsonElement override(String dottedKey) {
+        if (fabricOverrides == null) {
+            return null;
+        }
+        com.google.gson.JsonElement value = fabricOverrides;
+        for (String part : dottedKey.split("\\.")) {
+            value = value != null && value.isJsonObject()
+                    ? value.getAsJsonObject().get(part) : null;
+        }
+        return value;
+    }
+
+    private static Integer intOverride(String dottedKey) {
+        com.google.gson.JsonElement value = override(dottedKey);
+        if (value == null || !value.isJsonPrimitive()) {
+            return null;
+        }
+        try {
+            return Integer.valueOf(value.getAsInt());
+        } catch (RuntimeException badType) {
+            System.err.println("[ability_hotbar] config key " + dottedKey
+                    + " held an invalid value (" + badType + "); using the default");
+            return null;
+        }
+    }
+
+    private static Double doubleOverride(String dottedKey) {
+        com.google.gson.JsonElement value = override(dottedKey);
+        if (value == null || !value.isJsonPrimitive()) {
+            return null;
+        }
+        try {
+            return Double.valueOf(value.getAsDouble());
+        } catch (RuntimeException badType) {
+            System.err.println("[ability_hotbar] config key " + dottedKey
+                    + " held an invalid value (" + badType + "); using the default");
+            return null;
+        }
+    }
+
+    /^*
+     * Gson parses any primitive for a boolean (strings parse, numbers
+     * differ from zero) - never throws; the ternary form stays
+     * SpotBugs-clean.
+     ^/
+    private static Boolean boolOverride(String dottedKey) {
+        com.google.gson.JsonElement value = override(dottedKey);
+        return value != null && value.isJsonPrimitive()
+                ? Boolean.valueOf(value.getAsBoolean()) : null;
+    }
+
+    private static String stringOverride(String dottedKey) {
+        com.google.gson.JsonElement value = override(dottedKey);
+        return value != null && value.isJsonPrimitive() ? value.getAsString() : null;
+    }
+
+    /^* The enum constant name exactly as the spec config writes it. ^/
+    private static <E extends Enum<E>> E enumOr(String dottedKey, E fallback) {
+        String raw = stringOverride(dottedKey);
+        if (raw == null) {
+            return fallback;
+        }
+        try {
+            return Enum.valueOf(fallback.getDeclaringClass(), raw);
+        } catch (RuntimeException badValue) {
+            System.err.println("[ability_hotbar] config key " + dottedKey
+                    + " held an invalid value (" + badValue + "); using the default");
+            return fallback;
+        }
+    }
+
+    private static int intOr(String dottedKey, int fallback) {
+        Integer override = intOverride(dottedKey);
+        return override != null ? override : fallback;
+    }
+
+    private static double doubleOr(String dottedKey, double fallback) {
+        Double override = doubleOverride(dottedKey);
+        return override != null ? override : fallback;
+    }
+
+    private static boolean boolOr(String dottedKey, boolean fallback) {
+        Boolean override = boolOverride(dottedKey);
+        return override != null ? override : fallback;
+    }
+
+    private static String stringOr(String dottedKey, String fallback) {
+        String override = stringOverride(dottedKey);
+        return override != null ? override : fallback;
+    }
+
+    /^* Preferred slots per hotbar bar (clamped to the server's maxSlots downstream): default 9. ^/
+    public static int slotsPerBar() {
+        return intOr("display.slotsPerBar", 9);
+    }
+
+    /^* Built-in hotbars in the cycle set (clamped to the server's maxBars downstream): default 3. ^/
+    public static int hotbarCount() {
+        return intOr("display.hotbarCount", 3);
+    }
+
+    /^* Wheel cycling skips bars with no assigned abilities (direct selection never skips): default true. ^/
+    public static boolean skipEmptyBars() {
+        return boolOr("display.skipEmptyBars", true);
+    }
+
+    /^* Show the bar's name briefly after switching hotbars: default true. ^/
+    public static boolean switchToast() {
+        return boolOr("display.switchToast", true);
+    }
+
+    /^* Last menu tab chosen in the ability menu (empty = the All tab). ^/
+    public static String menuTab() {
+        return stringOr("menu.lastTab", "");
+    }
+
+    /^* Last subcategory filter chosen in the ability menu (empty = no filter). ^/
+    public static String menuSubCategory() {
+        return stringOr("menu.lastSubCategory", "");
+    }
+
+    /^* Description pane lines scrolled per wheel notch: default 16. ^/
+    public static int descriptionScrollLines() {
+        return intOr("menu.descriptionScrollLines", 16);
+    }
+
+    /^* Allow dragging an ability row onto a slot cell to assign it: default true. ^/
+    public static boolean dragToAssign() {
+        return boolOr("menu.dragToAssign", true);
+    }
+
+    /^* The ability menu's style id (empty = the built-in style). ^/
+    public static String menuStyle() {
+        return stringOr("menu.style", "");
+    }
+
+    /^* Per-bar hotbar styles as barId=styleId pairs separated by ';' (empty = vanilla default). ^/
+    public static String barStyles() {
+        return stringOr("menu.barStyles", "");
+    }
+
+    /^* Bar orientation: true = horizontal, false = vertical. Default true. ^/
+    public static boolean horizontal() {
+        return boolOr("display.horizontal", true);
+    }
+
+    /^* Bar opacity 0.0 to 1.0: default 1.0. ^/
+    public static double opacity() {
+        return doubleOr("display.opacity", 1.0);
+    }
+
+    /^* Show cooldown progress on slots: default true. ^/
+    public static boolean showCooldowns() {
+        return boolOr("display.showCooldowns", true);
+    }
+
+    /^* Horizontal offset (pixels) from the bar's anchor: default 0. ^/
+    public static int offsetX() {
+        return intOr("display.offsetX", 0);
+    }
+
+    /^* Vertical offset (pixels) from the bar's anchor: default 0. ^/
+    public static int offsetY() {
+        return intOr("display.offsetY", 0);
+    }
+
+    /^* Bar render scale 0.5 to 2.0: default 1.0. ^/
+    public static double scale() {
+        return doubleOr("display.scale", 1.0);
+    }
+
+    /^* Draw ability icons in assigned slots: default true. ^/
+    public static boolean showIcons() {
+        return boolOr("display.showIcons", true);
+    }
+
+    /^* Bar anchor: the BarAnchor constant name the spec config writes. Default ABOVE_HOTBAR. ^/
+    public static BarAnchor anchor() {
+        return enumOr("display.anchor", BarAnchor.ABOVE_HOTBAR);
+    }
+
+    /^* aboveStatus height: the StatusAnchorMode constant name. Default DYNAMIC. ^/
+    public static StatusAnchorMode statusAnchorMode() {
+        return enumOr("display.statusAnchorMode", StatusAnchorMode.DYNAMIC);
+    }
+
+    /^* Milliseconds the bar's name stays on screen after a switch: default 2500. ^/
+    public static int switchToastDurationMs() {
+        return intOr("display.switchToastDurationMs", 2500);
+    }
+
+    /^* Pixels above the bar the switch toast sits: default 12. ^/
+    public static int switchToastOffsetY() {
+        return intOr("display.switchToastOffsetY", 12);
+    }
+
+    /^* Ability list rows scrolled per wheel notch: default 1. ^/
+    public static int listScrollRows() {
+        return intOr("menu.listScrollRows", 1);
+    }
+
+    /^* Whether opening the ability menu pauses the game (singleplayer): default false. ^/
+    public static boolean pauseGame() {
+        return boolOr("menu.pauseGame", false);
+    }
+
+    /^* Detail pane width as a percent of the screen width: default 33. ^/
+    public static int detailPaneWidthPercent() {
+        return intOr("menu.detailPaneWidthPercent", 33);
+    }
+
+    /^* Alpha (0-255) of the selected row and cell highlight: default 88. ^/
+    public static int selectionAlpha() {
+        return intOr("menu.selectionAlpha", 88);
+    }
+
+    /^* Alpha (0-255) of the hovered row and cell highlight: default 55. ^/
+    public static int hoverAlpha() {
+        return intOr("menu.hoverAlpha", 55);
+    }
+
+    /^* Pixels a row must move before a press becomes a drag-to-assign: default 6. ^/
+    public static int dragThresholdPx() {
+        return intOr("menu.dragThresholdPx", 6);
+    }
+
+    /^* Pixels of description-pane drag per scrolled line: default 4. ^/
+    public static int detailDragPixelsPerLine() {
+        return intOr("menu.detailDragPixelsPerLine", 4);
+    }
+
+    /^* Ability list row height in pixels: default 36. ^/
+    public static int rowHeight() {
+        return intOr("menu.rowHeight", 36);
+    }
+
+    /^* Slot cell height in pixels: default 32. ^/
+    public static int slotCellHeight() {
+        return intOr("menu.slotCellHeight", 32);
+    }
+}
+
+*/
 //?}

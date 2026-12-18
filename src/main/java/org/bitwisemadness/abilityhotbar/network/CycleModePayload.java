@@ -318,4 +318,138 @@ public record CycleModePayload(ResourceLocation barId, int slot) {
 }
 
 */
+//?} elif fabric {
+/*
+package org.bitwisemadness.abilityhotbar.network;
+
+import io.netty.buffer.ByteBuf;
+import java.util.Optional;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import org.bitwisemadness.abilitycore.api.ActivationOutcome;
+import org.bitwisemadness.abilitycore.api.ModeChangeHandlers;
+import org.bitwisemadness.abilitycore.api.ModeChangeRequest;
+import org.bitwisemadness.abilitycore.api.ModeContract;
+import org.bitwisemadness.abilityhotbar.state.Bar;
+import org.bitwisemadness.abilityhotbar.state.BarState;
+import org.bitwisemadness.abilityhotbar.state.BarStateAttachments;
+import org.bitwisemadness.abilityhotbar.state.SlotAssignment;
+import org.jetbrains.annotations.Nullable;
+
+/^*
+ * Client-to-server ability-mode cycle request (REQ-HOT-16) - the fabric
+ * arm: the same record, the same client-side pre-filter, the same
+ * resolve-from-server-state cycle through core's mode-change contract
+ * (live in core's fabric api since its 2d), the same freeze and the
+ * SLOT-scoped read. Any refusal changes nothing and echoes.
+ ^/
+public record CycleModePayload(ResourceLocation barId, int slot)
+        implements CustomPacketPayload {
+
+    public static final Type<CycleModePayload> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath("ability_hotbar", "cycle_mode"));
+
+    public static final StreamCodec<ByteBuf, CycleModePayload> STREAM_CODEC =
+            StreamCodec.composite(
+                    ResourceLocation.STREAM_CODEC, CycleModePayload::barId,
+                    ByteBufCodecs.VAR_INT, CycleModePayload::slot,
+                    CycleModePayload::new);
+
+    @Override
+    public Type<? extends CycleModePayload> type() {
+        return TYPE;
+    }
+
+    /^*
+     * The bar-scoped cycle request for one slot, or empty - the shared
+     * client-side knowledge both cycle surfaces build through (the server
+     * re-checks everything; this only avoids a pointless round trip).
+     ^/
+    public static Optional<CycleModePayload> request(@Nullable BarState state,
+            @Nullable ResourceLocation barId, int slot) {
+        if (state == null || barId == null || slot < 0) {
+            return Optional.empty();
+        }
+        SlotAssignment[] row = state.assignmentsOf(barId);
+        if (row == null || slot >= row.length) {
+            return Optional.empty();
+        }
+        SlotAssignment assignment = row[slot];
+        if (assignment == null || assignment.abilityId() == null
+                || !ModeChangeHandlers.has(assignment.abilityId())) {
+            return Optional.empty();
+        }
+        return Optional.of(new CycleModePayload(barId, slot));
+    }
+
+    /^* Server handler: resolve from server state, run one cycle, echo. ^/
+    public static void handle(CycleModePayload payload, ServerPlayNetworking.Context context) {
+        ServerPlayer player = context.player();
+        BarState current = BarStateAttachments.data(player);
+        SlotAssignment[] row = current.assignmentsOf(payload.barId());
+        SlotAssignment assignment = row == null || payload.slot() < 0
+                || payload.slot() >= row.length ? null : row[payload.slot()];
+        if (assignment == null || assignment.abilityId() == null
+                || !ModeChangeHandlers.has(assignment.abilityId())) {
+            BarStateSync.sendSnapshot(player);
+            return;
+        }
+        String before = ModeContract.currentMode(player, assignment.abilityId())
+                .orElse(null);
+        var result = ModeChangeHandlers.run(
+                new ModeChangeRequest(assignment.abilityId(),
+                        payload.slot(), payload.barId()), player);
+        if (result.outcome() != ActivationOutcome.ACTED) {
+            BarStateSync.sendSnapshot(player);
+            return;
+        }
+        BarState next = frozenUnsetModes(current, assignment.abilityId(), before);
+        BarState cycled = ModeContract
+                .currentMode(player, assignment.abilityId(), payload.slot())
+                .map(mode -> next.withSlotMode(
+                        payload.barId(), payload.slot(), mode))
+                .orElse(next);
+        BarStateSync.acceptAssignment(player, cycled);
+    }
+
+    /^*
+     * The state with every <b>still-unset</b> slot of {@code abilityId}
+     * holding {@code mode} (the pre-cycle live value): freezing them keeps
+     * their display exactly as it was while the cycled slot moves. Null
+     * mode (no projection) changes nothing. Package-private for the
+     * fixture (the handler itself needs a ServerPlayer).
+     ^/
+    static BarState frozenUnsetModes(BarState state, ResourceLocation abilityId,
+            @Nullable String mode) {
+        if (mode == null) {
+            return state;
+        }
+        BarState out = state;
+        for (Bar bar : state.bars()) {
+            SlotAssignment[] row = bar.assignments();
+            SlotAssignment[] next = null;
+            for (int slot = 0; slot < row.length; slot++) {
+                SlotAssignment assignment = row[slot];
+                if (assignment != null && assignment.isAssigned()
+                        && abilityId.equals(assignment.abilityId())
+                        && assignment.mode() == null) {
+                    if (next == null) {
+                        next = row.clone();
+                    }
+                    next[slot] = assignment.withMode(mode);
+                }
+            }
+            if (next != null) {
+                out = out.withRow(bar.id(), next);
+            }
+        }
+        return out;
+    }
+}
+
+*/
 //?}

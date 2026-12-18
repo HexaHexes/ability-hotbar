@@ -153,4 +153,70 @@ BarState current = BarStateAttachments.data(player);
 }
 
 */
+//?} elif fabric {
+/*
+package org.bitwisemadness.abilityhotbar.network;
+
+import io.netty.buffer.ByteBuf;
+import java.util.Optional;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import org.bitwisemadness.abilitycore.api.AbilityUnlocks;
+import org.bitwisemadness.abilityhotbar.UnlockRule;
+import org.bitwisemadness.abilityhotbar.state.BarAssignments;
+import org.bitwisemadness.abilityhotbar.state.BarState;
+import org.bitwisemadness.abilityhotbar.state.BarStateAttachments;
+
+/^*
+ * Client-to-server assignment request (REQ-HOT-14, hotbar#27) - the
+ * fabric arm: the same record over the shared resolve gates (the unlock
+ * gate, the assignable-bar/slot/scope checks in {@link BarAssignments}).
+ * The handler runs on the server thread; <b>every</b> answer is a
+ * snapshot echo (accepted requests carry the mutated state, rejections
+ * the current truth - hotbar#27 AC4).
+ ^/
+public record AssignAbilityPayload(int slot, String abilityId, ResourceLocation barId)
+        implements CustomPacketPayload {
+
+    public static final Type<AssignAbilityPayload> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath("ability_hotbar", "assign_ability"));
+
+    public static final StreamCodec<ByteBuf, AssignAbilityPayload> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, AssignAbilityPayload::slot,
+            ByteBufCodecs.STRING_UTF8, AssignAbilityPayload::abilityId,
+            ResourceLocation.STREAM_CODEC, AssignAbilityPayload::barId,
+            AssignAbilityPayload::new
+    );
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+
+    /^*
+     * Server handler: the unlock gate (ability-hotbar#135), then resolve,
+     * then always echo the authoritative state. A proven-unlearned ability
+     * never lands in a slot (crafted payloads included).
+     ^/
+    public static void handle(AssignAbilityPayload payload, ServerPlayNetworking.Context context) {
+        ServerPlayer player = context.player();
+        BarState current = BarStateAttachments.data(player);
+        ResourceLocation abilityId = ResourceLocation.tryParse(payload.abilityId());
+        Optional<BarState> next = abilityId == null
+                || !UnlockRule.provenUnlearned(
+                        AbilityUnlocks.isLearned(player, abilityId))
+                        ? BarAssignments.assign(current, payload.barId(),
+                                payload.slot(), payload.abilityId())
+                : Optional.empty();
+        next.ifPresentOrElse(
+                applied -> BarStateSync.acceptAssignment(player, applied),
+                () -> BarStateSync.sendSnapshot(player));
+    }
+}
+
+*/
 //?}
