@@ -703,12 +703,15 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.resources.ResourceLocation;
+import org.bitwisemadness.abilitycore.api.ActivationSource;
+import org.bitwisemadness.abilityhotbar.compat.CoreActivationCompat;
 import org.bitwisemadness.abilityhotbar.config.HotbarClientConfig;
 import org.bitwisemadness.abilityhotbar.config.HotbarConfig;
 import org.bitwisemadness.abilityhotbar.network.SelectSlotPayload;
 import org.bitwisemadness.abilityhotbar.network.SwitchBarPayload;
 import org.bitwisemadness.abilityhotbar.registry.HotbarRegistration;
 import org.bitwisemadness.abilityhotbar.registry.HotbarRegistry;
+import org.bitwisemadness.abilityhotbar.state.ActivationResolver;
 import org.bitwisemadness.abilityhotbar.state.BarCycling;
 import org.bitwisemadness.abilityhotbar.state.BarSelection;
 import org.bitwisemadness.abilityhotbar.state.BarState;
@@ -734,17 +737,18 @@ import org.bitwisemadness.abilityhotbar.state.BarSwitching;
  * (the spec arms' vanilla-digit suppression, reproduced in code). Ctrl
  * wins over Alt on the wheel, as shipped.</p>
  *
- * <p><b>What is absent, and why:</b> the activation half - the G key and
- * the digit keys' cast, with its press/release hold tracking (core#159) -
- * rides core's {@code sync} payloads through CoreActivationCompat, which
- * stays spec-loader-only until core ships that package on fabric. The keys
- * still select (the mod's own {@link SelectSlotPayload}) and switch bars;
- * a cast resolves to nothing, so the inert clicks are drained and no hold
- * is ever recorded (there is no wire to release one on). The menu key
- * opens the screen through {@link AbilityMenu} (2h-3f - the menu screen's
- * fabric arm; core 2s un-gated discovery, its open gate). The mode toggle
- * keeps its wire: {@link CycleModePayload}'s fabric arm and core's
- * mode-change contract are live (core 2d).</p>
+ * <p><b>The activation half is live (2h-3g)</b>, riding core 2t's fabric
+ * sync package: the G key and the digit keys' cast resolve their slot
+ * against the synced state and send through core's {@code ActivateAbilityPayload}
+ * via {@code CoreActivationCompat} ({@code ClientPlayNetworking.send}, the
+ * 2h-3ab send shape), with the spec arms' press/release hold tracking
+ * (core#159) over the same falling-edge key-up scan. Empty slots resolve
+ * to nothing, so no request is sent and no hold is recorded (REQ-HOT-19);
+ * the crosshair hint rides along only for {@code targeted} abilities
+ * ({@code TargetHints}). The digit keys still select (the mod's own
+ * {@link SelectSlotPayload}) alongside the cast, and switch bars; the menu
+ * key opens the screen through {@link AbilityMenu} (2h-3f); the mode
+ * toggle keeps its wire: core's mode-change contract is live (core 2d).</p>
  *
  * <p>Scroll ownership caveat (documented, untestable headlessly): the spec
  * arms claim the chord at {@code HIGHEST} priority against Architectury's
@@ -764,15 +768,102 @@ public final class HotbarInputHandler {
     }
 
     /^*
-     * The tick loop (END_CLIENT_TICK): rising-edge dispatch. There is no
-     * falling-edge release scan - fabric has no activation hold to release
-     * (see the class javadoc), so the scan's invariant has no subject here.
-     * Public: the client entrypoint (the fabric package) registers it.
+     * One in-flight hold: exactly what a key's press sent, so its key-up
+     * can mirror the same intent back (core#159). The record equals its
+     * own fields, so fixtures can pin the flush semantics directly.
+     ^/
+    record HeldActivation(ResourceLocation abilityId, ActivationSource source, int slot,
+            String mode) {
+    }
+
+    /^* Pseudo-key index for {@link HotbarKeybinds#ACTIVATE_SELECTED}. ^/
+    static final int SELECTED_KEY = HotbarKeybinds.ACTIVATE_SLOT.length;
+
+    /^* One hold record per activation key; null = nothing in flight. ^/
+    private static final HeldActivation[] HOLDS =
+            new HeldActivation[SELECTED_KEY + 1];
+
+    /^*
+     * Records the hold behind a press and returns any hold the same key
+     * still carried. A second press drained in the same tick (a multi-tap
+     * that queued two clicks) therefore flushes the displaced one as a
+     * release first, so press/release pairs stay 1:1 on the wire exactly
+     * as native ARR's key edges produce them.
+     *
+     * @param key        the activation key index ({@link #SELECTED_KEY} for G)
+     * @param activation what this press sent
+     * @return the displaced prior hold to release first, or null
+     ^/
+    static HeldActivation recordHold(int key, HeldActivation activation) {
+        HeldActivation displaced = HOLDS[key];
+        HOLDS[key] = activation;
+        return displaced;
+    }
+
+    /^*
+     * Claims a key's hold for release: exactly-once (the second read finds
+     * none), so a duplicated key-up never sends a second release.
+     ^/
+    static HeldActivation claimHold(int key) {
+        HeldActivation held = HOLDS[key];
+        HOLDS[key] = null;
+        return held;
+    }
+
+    /^* Drops every hold without sending (no connection to notify). ^/
+    static void clearHolds() {
+        java.util.Arrays.fill(HOLDS, null);
+    }
+
+    /^*
+     * Falling-edge release: for every recorded hold whose key is no longer
+     * down, send the mirror-image release through core. Runs first and
+     * ungated in {@link #onClientTick} - the up-edge is valid even with a
+     * screen open (chat mid-hold), and a lost key-up is a stranded hold.
+     * With no player there is nobody to notify (the server clears its own
+     * holds on quit), so the records simply drop.
+     ^/
+    private static void releaseHeldKeys() {
+        if (Minecraft.getInstance().player == null) {
+            clearHolds();
+            return;
+        }
+        for (int key = 0; key < HOLDS.length; key++) {
+            HeldActivation held = HOLDS[key];
+            if (held == null || keyStillDown(key)) {
+                continue;
+            }
+            sendRelease(claimHold(key));
+        }
+    }
+
+    /^* The key currently down for a hold index (the G key is its own index). ^/
+    private static boolean keyStillDown(int key) {
+        return key == SELECTED_KEY
+                ? HotbarKeybinds.ACTIVATE_SELECTED.isDown()
+                : HotbarKeybinds.ACTIVATE_SLOT[key].isDown();
+    }
+
+    /^* One release through core, gated exactly like its press. ^/
+    private static void sendRelease(HeldActivation held) {
+        if (held != null && CoreActivationCompat.isPresent()) {
+            CoreActivationCompat.release(held.abilityId(), held.source(), held.slot(), held.mode());
+        }
+    }
+
+    /^*
+     * The tick loop (END_CLIENT_TICK): rising-edge dispatch, falling-edge
+     * release (one tap = press + one key-up). The key-up scan runs first
+     * and ungated, exactly like the spec arms (core#159: an up-edge with a
+     * screen open must still end the hold). Public: the client entrypoint
+     * (the fabric package) registers it.
      ^/
     public static void onClientTick() {
+        // The key-up half first, ungated: an up-edge with a screen open
+        // (chat opened mid-hold) must still end the hold - see
+        // releaseHeldKeys. REQ-HOT-18's gate applies to presses only.
+        releaseHeldKeys();
         // REQ-HOT-18: keys only act with no screen open (chat/inventory/GUI).
-        // The release scan's absence changes nothing for the gate: with no
-        // holds there is no up-edge that could arrive while a screen is up.
         if (!InputGate.isInputCapturable()) {
             return;
         }
@@ -787,10 +878,10 @@ public final class HotbarInputHandler {
                     continue; // plain digit: vanilla's hotbar owns it (in-code chord)
                 }
                 // vanilla parity (hotbar#108): the digit parks the cursor on
-                // its slot - the cast half of the spec arms' press is absent
-                // on fabric (core's sync payloads), the selection half is live
+                // its slot too - two independent intents over one key press
                 digitSelection(i, state.selectedSlot(), drawn)
                         .ifPresent(ClientPlayNetworking::send);
+                activate(state, i, ActivationSource.DIRECT_SLOT, i);
             }
         }
         // Alt+1..9/0: direct bar selection. Beyond the cycle set the request
@@ -805,7 +896,7 @@ public final class HotbarInputHandler {
             }
         }
         while (HotbarKeybinds.ACTIVATE_SELECTED.consumeClick()) {
-            // inert: the cast rides core's sync payloads (absent on fabric)
+            activate(state, state.selectedSlot(), ActivationSource.SELECTED_SLOT, SELECTED_KEY);
         }
         while (HotbarKeybinds.OPEN_MENU.consumeClick()) {
             AbilityMenu.open();
@@ -934,6 +1025,30 @@ public final class HotbarInputHandler {
                     }
                     ClientPlayNetworking.send(new SwitchBarPayload(target));
                 });
+    }
+
+    /^*
+     * Resolves the slot and sends the intent through core; empty slots send
+     * nothing and record no hold (stateless presses release nothing). The
+     * crosshair hint rides along only for {@code targeted} abilities
+     * (hotbar#94) - {@code TargetHints} reads the client's crosshair and
+     * fails closed to no-hint for anything else. A resolved press records
+     * its hold under {@code holdKey} so the key-up can mirror it back
+     * (core#159); a displaced record (multi-tap drained in one tick) is
+     * released first to keep the wire 1:1.
+     ^/
+    private static void activate(BarState state, int slot, ActivationSource source, int holdKey) {
+        if (!CoreActivationCompat.isPresent()) {
+            return;
+        }
+        ActivationResolver.resolve(state, slot, source).ifPresent(a -> {
+            CoreActivationCompat.activate(
+                    a.abilityId(), a.source(), a.slot(),
+                    TargetHints.forActivation(a.abilityId()), a.mode());
+            HeldActivation displaced = recordHold(holdKey,
+                    new HeldActivation(a.abilityId(), a.source(), a.slot(), a.mode()));
+            sendRelease(displaced);
+        });
     }
 }
 
