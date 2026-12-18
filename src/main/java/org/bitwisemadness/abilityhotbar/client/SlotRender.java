@@ -1,4 +1,3 @@
-//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import java.util.ArrayList;
@@ -188,4 +187,3 @@ public record SlotRender(
         return List.copyOf(out);
     }
 }
-//?}

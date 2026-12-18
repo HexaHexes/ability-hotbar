@@ -1,4 +1,3 @@
-//? if !fabric {
 package org.bitwisemadness.abilityhotbar.state;
 
 import java.util.ArrayList;
@@ -187,4 +186,3 @@ public final class BarCycling {
         return true;
     }
 }
-//?}

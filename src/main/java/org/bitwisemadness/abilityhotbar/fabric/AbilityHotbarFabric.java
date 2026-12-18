@@ -13,8 +13,9 @@ import org.slf4j.Logger;
  * and the C2S receivers bind the server-side global registry (they only
  * ever fire on the logical server - in singleplayer the integrated
  * server shares this JVM), while the S2C receiver lives in the client
- * entrypoint. The keybinds' and HUD's fabric branches land in the
- * following phases, each its own PR.
+ * entrypoint. The client surface (keybinds, input, HUD, the addon-bar
+ * draw) lives there too - phase 2h-3cde; the menu screen stays deferred
+ * on core's fabric sync/discovery gaps (2h-3f).
  ^/
 public final class AbilityHotbarFabric implements ModInitializer {
 

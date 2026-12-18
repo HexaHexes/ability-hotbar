@@ -146,3 +146,119 @@ public final class HotbarKeybinds {
     }
 }
 //?}
+
+//? if fabric {
+/*
+package org.bitwisemadness.abilityhotbar.client;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.KeyMapping;
+import org.lwjgl.glfw.GLFW;
+
+/^*
+ * The hotbar's rebindable keybindings (REQ-HOT-10/11/17, SPIKE-hot-3) -
+ * the fabric arm: the same 31 mappings in the mod's own category,
+ * registered through {@code KeyBindingHelper.registerKeyBinding} from the
+ * client entrypoint (fabric has no MOD-bus registration event).
+ *
+ * <p><b>The modifier chords are in-code, not in the mapping:</b> fabric's
+ * keybinding module has no {@code KeyConflictContext}/{@code KeyModifier}
+ * layer, so the chord binds register as plain-key mappings - the vanilla
+ * four-arg constructor - and {@link HotbarInputHandler} enforces
+ * {@code hasControlDown()}/{@code hasAltDown()} at handling time. Two
+ * consequences, both honest ports of the spec arms' semantics: the
+ * Controls screen shows the bare digit for a chord bind (the spec screens
+ * show "CTRL+1"), and a plain digit press also queues a click here, which
+ * the tick loop drains untouched when its modifier is absent - the vanilla
+ * hotbar's plain 1..9/0 stay vanilla either way (the spec arms'
+ * vanilla-digit suppression, reproduced in code).</p>
+ *
+ * <p>Everything else matches the spec arms: slots 1..9 default to the
+ * digits, slots 10..18 ship {@code GLFW_KEY_UNKNOWN} (unbound, rebindable,
+ * hotbar#86), Alt+1..9/0 switch bars, G activates the selected slot, the
+ * grave accent opens the ability menu, and the mode toggle stays unbound
+ * (Tensura's native next-mode key IS Right Ctrl).</p>
+ ^/
+public final class HotbarKeybinds {
+
+    /^* Own keybinding category - shown as its own group in the Controls screen. ^/
+    public static final String CATEGORY = "key.categories.abilityhotbar";
+
+    /^*
+     * Slots 1..9 default to the digits (the Ctrl half of the spec arms'
+     * Ctrl+1..9 chord lives in {@link HotbarInputHandler}); slots 10..18
+     * ship <b>no default value</b> - {@code GLFW_KEY_UNKNOWN} claims no key
+     * until the player binds one in the Controls screen (hotbar#86).
+     ^/
+    static final KeyMapping[] ACTIVATE_SLOT = new KeyMapping[18];
+
+    /^*
+     * Digits 1..9 then 0 for bar 10 (the Alt half of the spec arms'
+     * Alt+1..9/0 chord lives in {@link HotbarInputHandler}).
+     ^/
+    static final KeyMapping[] SWITCH_BAR = new KeyMapping[10];
+
+    /^* G: activate the currently selected slot (REQ-HOT-11). ^/
+    public static final KeyMapping ACTIVATE_SELECTED;
+
+    /^* Grave accent (left of 1): open the ability management menu (hotbar#27). ^/
+    public static final KeyMapping OPEN_MENU;
+
+    /^* Unbound by default: Tensura's native next-mode key IS Right Ctrl (GLFW 342). ^/
+    public static final KeyMapping ABILITY_MODE;
+
+    static {
+        for (int i = 0; i < ACTIVATE_SLOT.length; i++) {
+            // digits 1..9 are consecutive, then the unbound tail
+            int key = i < 9 ? GLFW.GLFW_KEY_1 + i : GLFW.GLFW_KEY_UNKNOWN;
+            ACTIVATE_SLOT[i] = new KeyMapping(
+                    "key.abilityhotbar.activate_slot_" + (i + 1),
+                    InputConstants.Type.KEYSYM,
+                    key,
+                    CATEGORY);
+        }
+        for (int i = 0; i < SWITCH_BAR.length; i++) {
+            // digits 1..9 then 0: GLFW_KEY_1..9 are consecutive, GLFW_KEY_0 is not
+            int key = i < 9 ? GLFW.GLFW_KEY_1 + i : GLFW.GLFW_KEY_0;
+            SWITCH_BAR[i] = new KeyMapping(
+                    "key.abilityhotbar.switch_bar_" + (i + 1),
+                    InputConstants.Type.KEYSYM,
+                    key,
+                    CATEGORY);
+        }
+        ACTIVATE_SELECTED = new KeyMapping(
+                "key.abilityhotbar.activate_selected",
+                InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_G,
+                CATEGORY);
+        OPEN_MENU = new KeyMapping(
+                "key.abilityhotbar.open_menu",
+                InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_GRAVE_ACCENT,
+                CATEGORY);
+        ABILITY_MODE = new KeyMapping(
+                "key.abilityhotbar.ability_mode",
+                InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_UNKNOWN,
+                CATEGORY);
+    }
+
+    private HotbarKeybinds() {
+    }
+
+    /^* Registers all 31 mappings (fabric's init-time registration path). ^/
+    public static void register() {
+        for (KeyMapping key : ACTIVATE_SLOT) {
+            KeyBindingHelper.registerKeyBinding(key);
+        }
+        for (KeyMapping key : SWITCH_BAR) {
+            KeyBindingHelper.registerKeyBinding(key);
+        }
+        KeyBindingHelper.registerKeyBinding(ACTIVATE_SELECTED);
+        KeyBindingHelper.registerKeyBinding(OPEN_MENU);
+        KeyBindingHelper.registerKeyBinding(ABILITY_MODE);
+    }
+}
+
+*///?}

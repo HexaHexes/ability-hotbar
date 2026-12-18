@@ -1,9 +1,10 @@
-//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+//? if !fabric {
 import org.bitwisemadness.abilitycore.config.ConfigDiagnostics;
+//?}
 import org.bitwisemadness.abilityhotbar.config.HotbarClientConfig;
 import org.jetbrains.annotations.Nullable;
 
@@ -18,6 +19,11 @@ import org.jetbrains.annotations.Nullable;
  * double-toasts on the way back. Read by the render layer each frame; the
  * window is wall-clock based and self-expiring, so nothing ever needs to
  * clear it and it can outlive neither a disconnect nor its own duration.</p>
+ *
+ * <p>The duration read is loader-shaped: the spec arms go through core's
+ * {@code ConfigDiagnostics} (absent from core's fabric jar), while the fabric
+ * arm reads the JSON config reader directly - that reader is the loaded truth
+ * on fabric, so the fallback contract has no subject there.</p>
  *
  * <p>Client-only. The visibility decision takes the clock as a parameter so
  * it is unit-testable without a game instance.</p>
@@ -60,8 +66,14 @@ public final class SwitchToast {
         }
         // live display.switchToastDurationMs; the shipped default when the
         // spec is not loaded (headless fixtures), 0 = never shows
+        //? if fabric {
+        /*
+        long duration = HotbarClientConfig.switchToastDurationMs();
+        */
+        //?} else {
         long duration = ConfigDiagnostics.readOrDefault("display.switchToastDurationMs",
                 () -> HotbarClientConfig.SWITCH_TOAST_DURATION_MS.get(), (int) DURATION_MS);
+        //?}
         return now - shownAt < duration;
     }
 
@@ -89,4 +101,3 @@ public final class SwitchToast {
         shownAt = 0L;
     }
 }
-//?}
