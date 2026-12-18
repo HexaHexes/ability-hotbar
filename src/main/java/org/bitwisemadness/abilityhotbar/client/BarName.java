@@ -1,10 +1,11 @@
-//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import java.util.Optional;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+//? if !fabric {
 import org.bitwisemadness.abilityhotbar.AbilityHotbar;
+//?}
 import org.bitwisemadness.abilityhotbar.registry.HotbarRegistration;
 import org.bitwisemadness.abilityhotbar.registry.HotbarRegistry;
 import org.jetbrains.annotations.Nullable;
@@ -45,10 +46,16 @@ public final class BarName {
             return Component.translatable(registration.get().displayNameKey());
         }
         if (HotbarRegistry.isBuiltin(id)) {
-            // ability_hotbar:bar_N -> ability_hotbar.bar_N (see en_us.json)
+            // ability_hotbar:bar_N -> ability_hotbar.bar_N (see en_us.json);
+            // the mod class is loader-side, so the fabric arm reads the literal
+            //? if fabric {
+            /*
+            return Component.translatable("ability_hotbar." + id.getPath());
+            */
+            //?} else {
             return Component.translatable(AbilityHotbar.MOD_ID + "." + id.getPath());
+            //?}
         }
         return Component.literal(id.toString());
     }
 }
-//?}

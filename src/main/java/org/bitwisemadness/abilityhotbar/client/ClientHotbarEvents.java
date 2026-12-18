@@ -48,3 +48,40 @@ public final class ClientHotbarEvents {
     }
 }
 //?}
+
+//? if fabric {
+/*
+package org.bitwisemadness.abilityhotbar.client;
+
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+
+/^*
+ * Client-only lifecycle hooks for the bar state cache - the fabric arm.
+ * The registration is event-shaped (no GAME-bus subscriber annotation):
+ * the client entrypoint calls {@link #register}, which binds
+ * {@code ClientPlayConnectionEvents.DISCONNECT}.
+ *
+ * <p>The mastery half of the spec arms' logout hook
+ * ({@code CoreMasteryCompat.reset()}) has no fabric branch: the mastery
+ * snapshot rides core's {@code sync} package, absent from core's fabric
+ * jar - there is no snapshot to reset, so the disconnect clears exactly
+ * the bar cache. The next world must never read the old world's state
+ * (Technomagy PR #13 review).</p>
+ ^/
+public final class ClientHotbarEvents {
+
+    private ClientHotbarEvents() {
+    }
+
+    /^* Binds the disconnect hook. Called from the client entrypoint. ^/
+    public static void register() {
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> onLoggingOut());
+    }
+
+    /^* Drops the cached bar state when leaving a world. ^/
+    static void onLoggingOut() {
+        ClientBarState.clear();
+    }
+}
+
+*///?}

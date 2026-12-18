@@ -11,6 +11,9 @@
     "main": ["org.bitwisemadness.abilityhotbar.fabric.AbilityHotbarFabric"],
     "client": ["org.bitwisemadness.abilityhotbar.fabric.AbilityHotbarFabricClient"]
   },
+  "mixins": [
+    "ability_hotbar.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=${deps_fabric_loader}",
     "fabric-api": "*",

@@ -6,6 +6,46 @@ but the actual GPU draw needs a real client. This is the honest visual pass to
 run before merge. Tick each item in a dev client with `ability_core` +
 `ability-hotbar` (fixture providers optional but helpful for icons).
 
+## The fabric draw path and the Z-order decision (2h-3d, recorded)
+
+The fabric draw rides **the ordering mixin** (`mixin/GuiAbilityBarLayerMixin`:
+a HEAD injection on `Gui#renderHotbarAndDecorations`, the vanilla hotbar's own
+layer body), **not** `HudRenderCallback`:
+
+- `HudRenderCallback` in fabric-api 0.116.19 fires from a TAIL injection on
+  `Gui#render` — AFTER every vanilla layer including the hotbar. A
+  callback-registered bar would draw OVER the vanilla hotbar wherever the two
+  overlap, inverting this checklist's `registerBelow(VanillaGuiLayers.HOTBAR)`
+  contract ("wherever the two overlap the vanilla hotbar draws over ours").
+- This fabric-api line has no `HudElementRegistry` /
+  `HudLayerRegistrationCallback` to place a positioned layer (checked against
+  the resolved fabric-rendering-v1 5.2.1 module).
+- **Why vanilla-wins for the addon's CuriosBar** (a provider bar drawn near
+  the vanilla hotbar): the default anchor (`ABOVE_HOTBAR`) already keeps 2 px
+  of clearance (`BarLayout.ANCHOR_CLEARANCE`), so overlap only happens when a
+  player drags the bar onto the hotbar with a negative `display.offsetY`.
+  There, vanilla-wins hides part of OUR decoration; over-hotbar would hide
+  the hotbar the player actually plays with. Vanilla-wins is both the
+  spec-loader parity and the safer failure.
+- There is no `HudRenderCallback` registration in the fabric jar — the mixin
+  is the single draw path, so the bar draws once per frame. The mixin is
+  method-targeted (no ordinal) and the draw inherits `hideGui` and the layered
+  draw's transforms. If a future MC line renames `renderHotbarAndDecorations`,
+  the config's `defaultRequire: 1` fails loudly at boot rather than silently
+  not drawing.
+
+Fabric items to tick (in addition to the shared list below):
+
+- [ ] The bar draws above the vanilla hotbar with 2 px clearance at the
+      default anchor, scale 1.0, offsets 0.
+- [ ] Drag the bar onto the vanilla hotbar (`display.offsetY` negative): the
+      vanilla hotbar draws OVER the ability bar's overlapping part.
+- [ ] A provider bar (the addon's CuriosBar, 2h-3e) draws its cells with
+      items, the provider's empty chrome, and the selection frame on the
+      seeded slot.
+- [ ] `Ctrl+wheel` selects a slot, `Alt+wheel` cycles bars (the
+      `MouseHandler#onScroll` mixin), and plain wheel never changes anything.
+
 ## Boot / isolation
 
 - [ ] Dedicated server boots; no client-class load errors in the log (the

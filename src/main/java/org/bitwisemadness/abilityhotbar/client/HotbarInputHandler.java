@@ -692,3 +692,248 @@ public final class HotbarInputHandler {
 
 */
 //?}
+
+//? if fabric {
+/*
+package org.bitwisemadness.abilityhotbar.client;
+
+import java.util.List;
+import java.util.Optional;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.resources.ResourceLocation;
+import org.bitwisemadness.abilityhotbar.config.HotbarClientConfig;
+import org.bitwisemadness.abilityhotbar.config.HotbarConfig;
+import org.bitwisemadness.abilityhotbar.network.SelectSlotPayload;
+import org.bitwisemadness.abilityhotbar.network.SwitchBarPayload;
+import org.bitwisemadness.abilityhotbar.registry.HotbarRegistration;
+import org.bitwisemadness.abilityhotbar.registry.HotbarRegistry;
+import org.bitwisemadness.abilityhotbar.state.BarCycling;
+import org.bitwisemadness.abilityhotbar.state.BarSelection;
+import org.bitwisemadness.abilityhotbar.state.BarState;
+import org.bitwisemadness.abilityhotbar.state.BarSwitching;
+
+/^*
+ * Client input routing for the hotbar (REQ-HOT-10/11/17, REQ-HOT-22) -
+ * the fabric arm. The decision table is the spec arms' reduced by what
+ * fabric has a wire for; the registration shape is event-driven (there is
+ * no GAME-bus subscriber annotation): the tick loop rides
+ * {@code ClientTickEvents.END_CLIENT_TICK} and the wheel rides a
+ * {@code MouseHandler#onScroll} mixin - fabric-api 0.116.19 ships no
+ * raw-scroll event, so the mixin ({@code mixin.MouseHandlerScrollMixin})
+ * is the honest equivalent of the spec arms'
+ * {@code InputEvent.MouseScrollingEvent}.
+ *
+ * <p><b>Modifier chords are in code</b> ({@code Screen.hasControlDown()} /
+ * {@code hasAltDown()}): fabric's keybinding module has no
+ * KeyConflictContext/KeyModifier layer, so the chord binds register as
+ * plain-key mappings ({@link HotbarKeybinds}) and this handler claims the
+ * click only while its modifier is held - a plain digit's click is drained
+ * untouched, leaving the vanilla hotbar's plain 1..9/0 exactly vanilla
+ * (the spec arms' vanilla-digit suppression, reproduced in code). Ctrl
+ * wins over Alt on the wheel, as shipped.</p>
+ *
+ * <p><b>What is absent, and why:</b> the activation half - the G key and
+ * the digit keys' cast, with its press/release hold tracking (core#159) -
+ * rides core's {@code sync} payloads through CoreActivationCompat, which
+ * stays spec-loader-only until core ships that package on fabric. The keys
+ * still select (the mod's own {@link SelectSlotPayload}) and switch bars;
+ * a cast resolves to nothing, so the inert clicks are drained and no hold
+ * is ever recorded (there is no wire to release one on). The menu key is
+ * drained inertly for the same reason - the menu screen is phase 3f. The
+ * mode toggle keeps its wire: {@link CycleModePayload}'s fabric arm and
+ * core's mode-change contract are live (core 2d).</p>
+ *
+ * <p>Scroll ownership caveat (documented, untestable headlessly): the spec
+ * arms claim the chord at {@code HIGHEST} priority against Architectury's
+ * bridge and Tensura's preset scrolling; a fabric mixin has no priority
+ * lever against another mod's own scroll mixin, so where another mod also
+ * targets {@code onScroll} at HEAD a one-notch double-drive remains
+ * possible. Plain wheel never cancels, so non-chord scrolling is vanilla
+ * everywhere.</p>
+ *
+ * <p>A switch is applied optimistically on the client and the server's
+ * echo reconciles it - the same contract as the spec arms (see
+ * {@link #switchBar}).</p>
+ ^/
+public final class HotbarInputHandler {
+
+    private HotbarInputHandler() {
+    }
+
+    /^*
+     * The tick loop (END_CLIENT_TICK): rising-edge dispatch. There is no
+     * falling-edge release scan - fabric has no activation hold to release
+     * (see the class javadoc), so the scan's invariant has no subject here.
+     * Public: the client entrypoint (the fabric package) registers it.
+     ^/
+    public static void onClientTick() {
+        // REQ-HOT-18: keys only act with no screen open (chat/inventory/GUI).
+        // The release scan's absence changes nothing for the gate: with no
+        // holds there is no up-edge that could arrive while a screen is up.
+        if (!InputGate.isInputCapturable()) {
+            return;
+        }
+        BarState state = localState();
+        if (state == null) {
+            return;
+        }
+        int drawn = HotbarConfig.effectiveRenderCount(state.assignments().length);
+        for (int i = 0; i < HotbarKeybinds.ACTIVATE_SLOT.length; i++) {
+            while (HotbarKeybinds.ACTIVATE_SLOT[i].consumeClick()) {
+                if (!Screen.hasControlDown()) {
+                    continue; // plain digit: vanilla's hotbar owns it (in-code chord)
+                }
+                // vanilla parity (hotbar#108): the digit parks the cursor on
+                // its slot - the cast half of the spec arms' press is absent
+                // on fabric (core's sync payloads), the selection half is live
+                digitSelection(i, state.selectedSlot(), drawn)
+                        .ifPresent(ClientPlayNetworking::send);
+            }
+        }
+        // Alt+1..9/0: direct bar selection. Beyond the cycle set the request
+        // resolves to nothing and is ignored fail-closed (REQ-HOT-22).
+        for (int i = 0; i < HotbarKeybinds.SWITCH_BAR.length; i++) {
+            while (HotbarKeybinds.SWITCH_BAR[i].consumeClick()) {
+                if (!Screen.hasAltDown()) {
+                    continue; // plain digit: the chord is ours only with Alt held
+                }
+                BarCycling.direct(i, HotbarConfig.effectiveHotbarCount(), HotbarRegistry.all())
+                        .ifPresent(target -> switchBar(state, target));
+            }
+        }
+        while (HotbarKeybinds.ACTIVATE_SELECTED.consumeClick()) {
+            // inert: the cast rides core's sync payloads (absent on fabric)
+        }
+        while (HotbarKeybinds.OPEN_MENU.consumeClick()) {
+            // inert: the menu screen is phase 3f
+        }
+        while (HotbarKeybinds.ABILITY_MODE.consumeClick()) {
+            AbilityMode.toggle();
+        }
+    }
+
+    /^*
+     * The raw-scroll hook (MouseHandlerScrollMixin): Ctrl+wheel selects a
+     * slot, Alt+wheel cycles bars, plain wheel stays vanilla. When both
+     * modifiers are held Ctrl wins - the shipped slot behaviour is never
+     * displaced by the later bar control.
+     *
+     * @param scrollDeltaY the raw vertical wheel delta (sign is all the
+     *                     router reads; vanilla's own sensitivity handling
+     *                     is sign-preserving, so the route matches the spec
+     *                     arms' event shape)
+     * @return true when the scroll is consumed and vanilla must skip it.
+     *         Public: the scroll mixin (the mixin package) forwards to it.
+     ^/
+    public static boolean onScroll(double scrollDeltaY) {
+        // REQ-HOT-18: never act over a screen, and only while a modifier this
+        // handler owns is held - plain wheel must stay 100% vanilla.
+        boolean slotModifier = Screen.hasControlDown();
+        boolean barModifier = Screen.hasAltDown();
+        if (!InputGate.isInputCapturable(slotModifier || barModifier)) {
+            return false;
+        }
+        BarState state = localState();
+        if (state == null || scrollDeltaY == 0.0) {
+            return false;
+        }
+        if (slotModifier) {
+            return selectSlotByScroll(state, scrollDeltaY);
+        }
+        cycleBarByScroll(state, scrollDeltaY);
+        return true;
+    }
+
+    /^*
+     * Ctrl+wheel: move the selected slot within the range the bar draws
+     * (REQ-HOT-10).
+     *
+     * @return true when a selection was sent (the scroll is consumed)
+     ^/
+    private static boolean selectSlotByScroll(BarState state, double scrollDeltaY) {
+        // The SavedData store may hold up to the server ceiling, but only the
+        // first effectiveRenderCount() slots are drawn - scrolling must never
+        // reach an undrawn slot (the renderer uses the same clamp).
+        int slotCount = HotbarConfig.effectiveRenderCount(state.assignments().length);
+        if (slotCount < 1) {
+            return false;
+        }
+        // Vanilla parity (tested in BarSelectionTest): scroll up -> left, down -> right.
+        int direction = BarSelection.scrollDirection(scrollDeltaY);
+        if (direction == 0) {
+            return false;
+        }
+        int next = BarSelection.slotAfterScroll(state.selectedSlot(), direction, slotCount);
+        ClientPlayNetworking.send(new SelectSlotPayload(next));
+        return true;
+    }
+
+    /^*
+     * Alt+wheel: cycle bars prev/next - skipping empty bars when
+     * {@code display.skipEmptyBars} is on (REQ-HOT-22). The scroll is claimed
+     * either way: without the cancel vanilla would ALSO move its own hotbar
+     * slot alongside the bar switch (or alongside our no-op).
+     ^/
+    private static void cycleBarByScroll(BarState state, double scrollDeltaY) {
+        int direction = BarSelection.scrollDirection(scrollDeltaY);
+        int window = HotbarConfig.effectiveHotbarCount();
+        List<HotbarRegistration> registrations = HotbarRegistry.all();
+        Optional<ResourceLocation> target = HotbarClientConfig.skipEmptyBars()
+                ? BarCycling.stepSkippingEmpty(state.activeBarId(), direction, window,
+                        registrations, BarCycling.emptyBars(state))
+                : BarCycling.step(state.activeBarId(), direction, window, registrations);
+        target.ifPresent(id -> switchBar(state, id));
+    }
+
+    /^* The client's synced bar state, or null when no player/snapshot is present. ^/
+    private static BarState localState() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.player == null ? null : ClientBarState.get();
+    }
+
+    /^*
+     * Ctrl+digit's selection half (hotbar#108): the request that parks the
+     * cursor on the digit's slot, through the same server-authoritative path
+     * Ctrl+wheel uses ({@code SelectSlotPayload} - the server fail-closes an
+     * out-of-range index exactly as before). Empty when the slot is not
+     * drawn this frame (vanilla parity: digits past the bar are inert) or
+     * already selected (no redundant packet). Config-free - the caller
+     * passes the drawn count, mirroring the scroll path's clamp.
+     *
+     * @param index        the digit's zero-based slot index
+     * @param selectedSlot the cursor's current slot
+     * @param renderCount  how many slots the bar draws this frame
+     * @return the selection request, or empty for a no-op press
+     ^/
+    static Optional<SelectSlotPayload> digitSelection(
+            int index, int selectedSlot, int renderCount) {
+        if (index < 0 || index >= renderCount || index == selectedSlot) {
+            return Optional.empty();
+        }
+        return Optional.of(new SelectSlotPayload(index));
+    }
+
+    /^*
+     * Applies a bar switch optimistically on the client, then sends the
+     * intent. The optimistic view runs through the same {@link BarSwitching}
+     * rule the server applies (registry + ceiling, reconcile + growth), so it
+     * can only land where the server would accept; the server's echo -
+     * persisting on accept, current state on reject - reconciles the view
+     * within one round trip if it disagreed. The switch toast is recorded
+     * here, at the intent, so a rejection never double-toasts on the way back.
+     ^/
+    private static void switchBar(BarState state, ResourceLocation target) {
+        BarSwitching.switchTo(state, target, HotbarConfig.effectiveHotbarCount())
+                .ifPresent(optimistic -> {
+                    ClientBarState.set(optimistic);
+                    if (HotbarClientConfig.switchToast()) {
+                        SwitchToast.show(target);
+                    }
+                    ClientPlayNetworking.send(new SwitchBarPayload(target));
+                });
+    }
+}
+
+*///?}

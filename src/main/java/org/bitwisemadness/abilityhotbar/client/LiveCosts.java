@@ -1,4 +1,3 @@
-//? if !fabric {
 package org.bitwisemadness.abilityhotbar.client;
 
 import java.util.List;
@@ -78,4 +77,3 @@ public final class LiveCosts {
         return id != null && PROJECTIONS.remove(id) != null;
     }
 }
-//?}
