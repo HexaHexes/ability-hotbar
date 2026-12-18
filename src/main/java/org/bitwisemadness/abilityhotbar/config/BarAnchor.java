@@ -1,4 +1,3 @@
-//? if !fabric {
 package org.bitwisemadness.abilityhotbar.config;
 
 import java.util.Locale;
@@ -19,9 +18,9 @@ import net.neoforged.neoforge.common.TranslatableEnum;
  * {@code net.minecraft.client.gui.Gui}: the hotbar occupies the bottom 22 px
  * and the experience bar tops out 29 px above the bottom of the screen.</p>
  */
-//? if 1.21.1 {
+//? if 1.21.1 && !fabric {
 public enum BarAnchor implements TranslatableEnum {
-//?} elif 1.20.1 {
+//?} else {
 /*
 public enum BarAnchor {
 */
@@ -55,7 +54,7 @@ public enum BarAnchor {
      * Shows this anchor's translated name on the config screen's cycle button
      * instead of the raw enum constant (e.g. {@code RIGHT_EDGE}).
      */
-    //? if 1.21.1 {
+    //? if 1.21.1 && !fabric {
     @Override
     //?}
     public Component getTranslatedName() {
@@ -67,4 +66,3 @@ public enum BarAnchor {
         return "ability_hotbar.anchor." + name().toLowerCase(Locale.ROOT);
     }
 }
-//?}

@@ -120,4 +120,56 @@ BarState current = BarStateAttachments.data(player);
 }
 
 */
+//?} elif fabric {
+/*
+package org.bitwisemadness.abilityhotbar.network;
+
+import io.netty.buffer.ByteBuf;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import org.bitwisemadness.abilityhotbar.state.BarAssignments;
+import org.bitwisemadness.abilityhotbar.state.BarState;
+import org.bitwisemadness.abilityhotbar.state.BarStateAttachments;
+
+/^*
+ * Client-to-server slot reorder (owner: drag one hotbar slot onto
+ * another) - the fabric arm: the same record over the shared
+ * {@link BarAssignments#swap} rule; the stored modes travel with their
+ * abilities, and every answer echoes the authoritative state (hotbar#27
+ * AC4).
+ ^/
+public record ReorderSlotsPayload(ResourceLocation barId, int from, int to)
+        implements CustomPacketPayload {
+
+    public static final Type<ReorderSlotsPayload> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath("ability_hotbar", "reorder_slots"));
+
+    public static final StreamCodec<ByteBuf, ReorderSlotsPayload> STREAM_CODEC = StreamCodec.composite(
+            ResourceLocation.STREAM_CODEC, ReorderSlotsPayload::barId,
+            ByteBufCodecs.VAR_INT, ReorderSlotsPayload::from,
+            ByteBufCodecs.VAR_INT, ReorderSlotsPayload::to,
+            ReorderSlotsPayload::new
+    );
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+
+    /^* Server handler: swap fail-closed, then always echo the authoritative state. ^/
+    public static void handle(ReorderSlotsPayload payload, ServerPlayNetworking.Context context) {
+        ServerPlayer player = context.player();
+        BarState current = BarStateAttachments.data(player);
+        BarAssignments.swap(current, payload.barId(), payload.from(), payload.to())
+                .ifPresentOrElse(
+                        applied -> BarStateSync.acceptAssignment(player, applied),
+                        () -> BarStateSync.sendSnapshot(player));
+    }
+}
+
+*/
 //?}

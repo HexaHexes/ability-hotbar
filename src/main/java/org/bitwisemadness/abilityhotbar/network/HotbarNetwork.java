@@ -188,4 +188,75 @@ public final class HotbarNetwork {
 }
 
 */
+//?} elif fabric {
+/*
+package org.bitwisemadness.abilityhotbar.network;
+
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+
+/^*
+ * The hotbar's fabric registrar: the same payload inventory as the spec
+ * arms' registrar (1 S2C + 8 C2S), in the shape fabric gives a mod - no
+ * channel concept, each payload type carrying its own id, so the
+ * spec registrar's {@code versioned("6").optional()} contract maps to
+ * both sides registering the same codecs and a peer without the mod
+ * simply never sending on them.
+ *
+ * <p>Called from the fabric entrypoint, which runs on both physical
+ * sides: the codecs register before any receiver, the S2C codec before
+ * the client entrypoint's receiver, and the C2S receivers bind a
+ * JVM-global registry only the logical server consults - on a dedicated
+ * server they serve the game, and in singleplayer the integrated server
+ * shares this JVM and the same registry. Every receiver hands straight
+ * to the payload's static handler: fabric already runs play receivers on
+ * the server thread (the spec arms' enqueueWork hop is that loader's
+ * equivalent).
+ ^/
+public final class HotbarNetwork {
+
+    private HotbarNetwork() {
+    }
+
+    /^* Registers every codec, then every C2S receiver. Called from the entrypoint. ^/
+    public static void register() {
+        PayloadTypeRegistry.playS2C().register(
+                BarStateSnapshotPayload.TYPE, BarStateSnapshotPayload.STREAM_CODEC);
+        PayloadTypeRegistry.playC2S().register(
+                AssignAbilityPayload.TYPE, AssignAbilityPayload.STREAM_CODEC);
+        PayloadTypeRegistry.playC2S().register(
+                SelectSlotPayload.TYPE, SelectSlotPayload.STREAM_CODEC);
+        PayloadTypeRegistry.playC2S().register(
+                SwitchBarPayload.TYPE, SwitchBarPayload.STREAM_CODEC);
+        PayloadTypeRegistry.playC2S().register(
+                SavePresetPayload.TYPE, SavePresetPayload.STREAM_CODEC);
+        PayloadTypeRegistry.playC2S().register(
+                RecallPresetPayload.TYPE, RecallPresetPayload.STREAM_CODEC);
+        PayloadTypeRegistry.playC2S().register(
+                DeletePresetPayload.TYPE, DeletePresetPayload.STREAM_CODEC);
+        PayloadTypeRegistry.playC2S().register(
+                CycleModePayload.TYPE, CycleModePayload.STREAM_CODEC);
+        PayloadTypeRegistry.playC2S().register(
+                ReorderSlotsPayload.TYPE, ReorderSlotsPayload.STREAM_CODEC);
+
+        ServerPlayNetworking.registerGlobalReceiver(AssignAbilityPayload.TYPE,
+                (payload, context) -> payload.handle(payload, context));
+        ServerPlayNetworking.registerGlobalReceiver(SelectSlotPayload.TYPE,
+                (payload, context) -> payload.handle(payload, context));
+        ServerPlayNetworking.registerGlobalReceiver(SwitchBarPayload.TYPE,
+                (payload, context) -> payload.handle(payload, context));
+        ServerPlayNetworking.registerGlobalReceiver(SavePresetPayload.TYPE,
+                (payload, context) -> payload.handle(payload, context));
+        ServerPlayNetworking.registerGlobalReceiver(RecallPresetPayload.TYPE,
+                (payload, context) -> payload.handle(payload, context));
+        ServerPlayNetworking.registerGlobalReceiver(DeletePresetPayload.TYPE,
+                (payload, context) -> payload.handle(payload, context));
+        ServerPlayNetworking.registerGlobalReceiver(CycleModePayload.TYPE,
+                (payload, context) -> payload.handle(payload, context));
+        ServerPlayNetworking.registerGlobalReceiver(ReorderSlotsPayload.TYPE,
+                (payload, context) -> payload.handle(payload, context));
+    }
+}
+
+*/
 //?}

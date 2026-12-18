@@ -1,4 +1,3 @@
-//? if !fabric {
 package org.bitwisemadness.abilityhotbar.config;
 
 /**
@@ -26,8 +25,15 @@ public final class HotbarConfig {
      * <p>Physical client only.</p>
      */
     public static int effectiveSlotsPerBar() {
+        //? if !fabric {
         int clientPref = HotbarClientConfig.SLOTS_PER_BAR.get();
         int serverMax = HotbarServerConfig.MAX_HOTBAR_SLOTS.get();
+        //?} else {
+        /*
+        int clientPref = HotbarClientConfig.slotsPerBar();
+        int serverMax = HotbarServerConfig.maxSlots();
+        */
+        //?}
         return Math.min(clientPref, serverMax);
     }
 
@@ -55,13 +61,25 @@ public final class HotbarConfig {
      * <p>Physical client only (reads the CLIENT config).</p>
      */
     public static int effectiveHotbarCount() {
+        //? if !fabric {
         return Math.min(HotbarClientConfig.HOTBAR_COUNT.get(),
                 HotbarServerConfig.MAX_HOTBAR_COUNT.get());
+        //?} else {
+        /*
+        return Math.min(HotbarClientConfig.hotbarCount(),
+                HotbarServerConfig.maxHotbarCount());
+        */
+        //?}
     }
 
     /** The server's hard ceiling for slots (non-bypassable). */
     public static int serverSlotCeiling() {
+        //? if !fabric {
         return HotbarServerConfig.MAX_HOTBAR_SLOTS.get();
+        //?} else {
+        /*
+        return HotbarServerConfig.maxSlots();
+        */
+        //?}
     }
 }
-//?}

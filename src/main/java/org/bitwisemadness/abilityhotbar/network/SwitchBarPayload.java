@@ -123,4 +123,55 @@ BarState current = BarStateAttachments.data(player);
 }
 
 */
+//?} elif fabric {
+/*
+package org.bitwisemadness.abilityhotbar.network;
+
+import io.netty.buffer.ByteBuf;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import org.bitwisemadness.abilityhotbar.config.HotbarServerConfig;
+import org.bitwisemadness.abilityhotbar.state.BarState;
+import org.bitwisemadness.abilityhotbar.state.BarStateAttachments;
+import org.bitwisemadness.abilityhotbar.state.BarSwitching;
+
+/^*
+ * Client-to-server bar-switch request (REQ-HOT-22, ADR-012) - the fabric
+ * arm: the same record over the shared {@link BarSwitching} rules. The
+ * ceiling reads the config's fabric reader ({@code maxHotbarCount()}),
+ * the handler runs on the server thread, and a rejected switch still
+ * echoes - the optimistically-applied client view converges on the
+ * server's answer within one round trip.
+ ^/
+public record SwitchBarPayload(ResourceLocation barId) implements CustomPacketPayload {
+
+    public static final Type<SwitchBarPayload> TYPE =
+            new Type<>(ResourceLocation.fromNamespaceAndPath("ability_hotbar", "switch_bar"));
+
+    public static final StreamCodec<ByteBuf, SwitchBarPayload> STREAM_CODEC =
+            ResourceLocation.STREAM_CODEC.map(SwitchBarPayload::new, SwitchBarPayload::barId);
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+
+    /^*
+     * Server handler: validate, persist on accept, and always echo so an
+     * optimistically-applied client view converges on the server's answer.
+     ^/
+    public static void handle(SwitchBarPayload payload, ServerPlayNetworking.Context context) {
+        ServerPlayer player = context.player();
+        BarState current = BarStateAttachments.data(player);
+        BarSwitching.switchTo(current, payload.barId(), HotbarServerConfig.maxHotbarCount())
+                .ifPresentOrElse(
+                        next -> BarStateSync.acceptSwitch(player, next),
+                        () -> BarStateSync.sendSnapshot(player));
+    }
+}
+
+*/
 //?}
