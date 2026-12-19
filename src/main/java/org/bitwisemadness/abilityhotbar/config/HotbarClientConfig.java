@@ -466,11 +466,16 @@ package org.bitwisemadness.abilityhotbar.config;
  * static spec fields stay loader-side, and each consumer's fabric branch
  * swaps {@code FIELD.get()} for the same-named camelCase reader. The
  * menu-screen write-backs (the persisted tab/filter/style preferences)
- * ride the session holders below: memory only, seeded by the file's
- * answer, so a preference survives reopen within the session and resets
- * on relaunch. The file stays read-only ON DISK (the hand-edited
- * override layer's contract, 2h-3b) - a disk write-back is the named
- * future increment.
+ * ride the session holders, and {@link #writeBack()} commits them to
+ * the file at the menu's close (2h-3h): the file becomes machine-written
+ * on this loader - a deliberate amendment of the hand-edited override
+ * contract (2h-3b). The commit is a read-modify-write over the file's
+ * current contents: only the keys this session owns change, unknown
+ * keys and untouched preferences survive every commit, and a value the
+ * session never wrote stays unclaimed - the hand editor keeps
+ * everything but the four menu preferences the player actually
+ * changed. The spec loaders differ by design: their write-backs
+ * persist through the loader's TOML machinery, never this file.
  ^/
 public final class HotbarClientConfig {
 
@@ -480,11 +485,14 @@ public final class HotbarClientConfig {
     /^* Whether the override file was loaded (the entrypoint logs once). ^/
     private static com.google.gson.JsonObject fabricOverrides;
 
+    /^* The shared config file's name (both arms resolve it under the config dir). ^/
+    private static final String FILE_NAME = "ability_hotbar.json";
+
     /^* Called from the fabric entrypoint at init. ^/
     public static void register() {
         try {
             var path = net.fabricmc.loader.api.FabricLoader.getInstance()
-                    .getConfigDir().resolve("ability_hotbar.json");
+                    .getConfigDir().resolve(FILE_NAME);
             if (!java.nio.file.Files.exists(path)) {
                 return;
             }
@@ -590,35 +598,204 @@ public final class HotbarClientConfig {
     }
 
     /^*
-     * The menu screen's session preferences (the 2h-3f write-back seam):
-     * the four values the menu writes live in memory, seeded by the
-     * file's answer on first read - the JSON stays read-only on disk, so
-     * a preference survives reopen within the session and resets to the
-     * file (or the shipped default) on relaunch. Client thread only.
+     * The menu screen's session preferences (the 2h-3f write-back seam,
+     * completed by the 2h-3h disk commit): the four values the menu
+     * writes live in memory for the session's reads, seeded by the
+     * file's answer on first read, and {@link #writeBack()} commits
+     * them to the file at the menu's close. A value the session never
+     * wrote stays unclaimed (null), so the file keeps its own. Client
+     * thread only.
      ^/
     private static String sessionMenuTab;
     private static String sessionMenuSubCategory;
     private static String sessionMenuStyle;
     private static String sessionBarStyles;
 
-    /^* Records the last menu tab (empty = the All tab); memory only. ^/
+    /^* Whether a session value actually changed since the last commit. ^/
+    private static boolean sessionDirty;
+
+    /^* Records the last menu tab (empty = the All tab); committed at the menu's close. ^/
     public static void setMenuTab(String value) {
-        sessionMenuTab = value == null ? "" : value;
+        String next = value == null ? "" : value;
+        if (!menuTab().equals(next)) {
+            sessionMenuTab = next;
+            sessionDirty = true;
+        }
     }
 
-    /^* Records the last subcategory pair; memory only. ^/
+    /^* Records the last subcategory pair; committed at the menu's close. ^/
     public static void setMenuSubCategory(String value) {
-        sessionMenuSubCategory = value == null ? "" : value;
+        String next = value == null ? "" : value;
+        if (!menuSubCategory().equals(next)) {
+            sessionMenuSubCategory = next;
+            sessionDirty = true;
+        }
     }
 
-    /^* Records the active menu style id (empty = built-in); memory only. ^/
+    /^* Records the active menu style id (empty = built-in); committed at the menu's close. ^/
     public static void setMenuStyle(String value) {
-        sessionMenuStyle = value == null ? "" : value;
+        String next = value == null ? "" : value;
+        if (!menuStyle().equals(next)) {
+            sessionMenuStyle = next;
+            sessionDirty = true;
+        }
     }
 
-    /^* Records the per-bar hotbar styles string; memory only. ^/
+    /^* Records the per-bar hotbar styles string; committed at the menu's close. ^/
     public static void setBarStyles(String value) {
-        sessionBarStyles = value == null ? "" : value;
+        String next = value == null ? "" : value;
+        if (!barStyles().equals(next)) {
+            sessionBarStyles = next;
+            sessionDirty = true;
+        }
+    }
+
+    /^*
+     * Commits the session-owned menu preferences to the config file
+     * (2h-3h) - the menu screen's close is the commit point, one write
+     * per close rather than per keystroke. The write is a
+     * read-modify-write over the file's CURRENT contents: the parsed
+     * tree gains the four session values and loses nothing else, so
+     * unknown keys and untouched preferences survive every commit. A
+     * value the session never wrote stays unclaimed and the file keeps
+     * its own. No-op when nothing changed; a failed commit logs, leaves
+     * the file untouched and stays dirty for the next close.
+     ^/
+    public static void writeBack() {
+        if (!sessionDirty) {
+            return;
+        }
+        if (writeMenuPreferences()) {
+            sessionDirty = false;
+        }
+    }
+
+    /^*
+     * The write half: parse the file fresh - never the init-time
+     * snapshot, so a mid-session hand edit survives the commit - apply
+     * the owned values through {@link #applyOverride}, and write
+     * atomically. Returns whether the commit landed.
+     ^/
+    private static boolean writeMenuPreferences() {
+        boolean owned = sessionMenuTab != null || sessionMenuSubCategory != null
+                || sessionMenuStyle != null || sessionBarStyles != null;
+        if (!owned) {
+            return true;
+        }
+        com.google.gson.JsonObject root = parseForWrite();
+        if (root == null) {
+            return false;
+        }
+        boolean applied = (sessionMenuTab == null
+                        || applyOverride(root, "menu.lastTab", sessionMenuTab))
+                && (sessionMenuSubCategory == null
+                        || applyOverride(root, "menu.lastSubCategory", sessionMenuSubCategory))
+                && (sessionMenuStyle == null
+                        || applyOverride(root, "menu.style", sessionMenuStyle))
+                && (sessionBarStyles == null
+                        || applyOverride(root, "menu.barStyles", sessionBarStyles));
+        if (!applied) {
+            System.err.println("[ability_hotbar] the config's menu section is not"
+                    + " an object; the write-back refuses to overwrite it");
+            return false;
+        }
+        return writeAtomically(root);
+    }
+
+    /^*
+     * The write's read half: the file's contents parsed fresh, an empty
+     * tree when the file is absent. Null when the file exists but is
+     * unreadable - the commit refuses rather than replacing a file it
+     * cannot interpret (the loud-but-safe contract, write side).
+     ^/
+    private static com.google.gson.JsonObject parseForWrite() {
+        java.nio.file.Path path = fabricConfigPath();
+        if (!java.nio.file.Files.exists(path)) {
+            return new com.google.gson.JsonObject();
+        }
+        try (var reader = java.nio.file.Files.newBufferedReader(path,
+                java.nio.charset.StandardCharsets.UTF_8)) {
+            return com.google.gson.JsonParser.parseReader(reader)
+                    .getAsJsonObject();
+        } catch (Exception unreadable) {
+            System.err.println("[ability_hotbar] the config file is unreadable;"
+                    + " the write-back refuses to replace it: " + unreadable);
+            return null;
+        }
+    }
+
+    /^*
+     * The read walker inverted: descends {@code dottedKey} through
+     * {@code root}, creating intermediate objects as needed, and sets
+     * the leaf. False when an intermediate member exists but is not an
+     * object - a shape the read side also ignores, refused rather than
+     * destroyed. Package-private for the fixture.
+     ^/
+    static boolean applyOverride(com.google.gson.JsonObject root,
+            String dottedKey, String value) {
+        com.google.gson.JsonObject node = root;
+        String[] parts = dottedKey.split("\\.");
+        for (int i = 0; i < parts.length - 1; i++) {
+            com.google.gson.JsonElement next = node.get(parts[i]);
+            if (next != null && !next.isJsonObject()) {
+                return false;
+            }
+            if (next == null) {
+                com.google.gson.JsonObject created = new com.google.gson.JsonObject();
+                node.add(parts[i], created);
+                node = created;
+            } else {
+                node = next.getAsJsonObject();
+            }
+        }
+        node.addProperty(parts[parts.length - 1], value);
+        return true;
+    }
+
+    /^*
+     * The crash-safe half: write the parsed tree to a temp sibling,
+     * then move it over the target - the target is only ever replaced
+     * by a complete file, never partially written. Pretty-printed
+     * UTF-8, so the file stays hand-editable; Gson preserves the parsed
+     * key order, so a commit's diff stays minimal. The atomic move
+     * degrades to a plain replace where the filesystem cannot promise
+     * it. The menu screen is modal and this runs on the client thread,
+     * so there is exactly one writer at a time.
+     ^/
+    private static boolean writeAtomically(com.google.gson.JsonObject root) {
+        java.nio.file.Path path = fabricConfigPath();
+        java.nio.file.Path temp = path.resolveSibling(FILE_NAME + ".tmp");
+        try {
+            java.nio.file.Path dir = path.getParent();
+            if (dir != null) {
+                java.nio.file.Files.createDirectories(dir);
+            }
+            try (var writer = java.nio.file.Files.newBufferedWriter(temp,
+                    java.nio.charset.StandardCharsets.UTF_8)) {
+                com.google.gson.Gson gson = new com.google.gson.GsonBuilder()
+                        .setPrettyPrinting().create();
+                gson.toJson(root, writer);
+            }
+            try {
+                java.nio.file.Files.move(temp, path,
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                        java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+                java.nio.file.Files.move(temp, path,
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+            return true;
+        } catch (Exception ioNoise) {
+            System.err.println("[ability_hotbar] the config write-back failed;"
+                    + " the file stands unchanged: " + ioNoise);
+            return false;
+        }
+    }
+
+    /^* The shared config file (the same path both arms read at init). ^/
+    private static java.nio.file.Path fabricConfigPath() {
+        return net.fabricmc.loader.api.FabricLoader.getInstance()
+                .getConfigDir().resolve("ability_hotbar.json");
     }
 
     /^* Preferred slots per hotbar bar (clamped to the server's maxSlots downstream): default 9. ^/
