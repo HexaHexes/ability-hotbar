@@ -124,6 +124,13 @@ package org.bitwisemadness.abilityhotbar.config;
  * defaults standing. There is no spec on this loader, so the readers
  * answer directly - the JSON accessors are null-safe by construction,
  * and a wrong-typed value logs at WARN and falls back.
+ *
+ * <p>The client arm's menu write-back (2h-3h) commits to this same
+ * file, but the ceilings are never session-owned: a commit only ever
+ * writes the client's four menu preferences, so this arm's keys are
+ * untouched by it and a relaunch re-reads the file fresh. The spec
+ * loaders differ by design - their write-backs persist through the
+ * loader's TOML machinery, not this JSON layer.</p>
  ^/
 public final class HotbarServerConfig {
 

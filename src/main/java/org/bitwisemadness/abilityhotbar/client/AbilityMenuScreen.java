@@ -6132,9 +6132,10 @@ import org.jetbrains.annotations.Nullable;
  * <p>The fabric arm: loader-neutral except the transport. The sends ride
  * {@code ClientPlayNetworking} (the payloads' fabric arms, 2h-3a), the
  * config reads ride the JSON arm's readers (2h-3b), and the write-backs
- * persist as session preferences only - the config file stays read-only
- * on disk (the documented limit). The mastery pane and the menu key are
- * wired through core's fabric sync package (core 2t).</p>
+ * commit through the session holders at the menu's close (2h-3h): the
+ * disk write-back is a read-modify-write that preserves every key the
+ * menu does not own. The mastery pane and the menu key are wired
+ * through core's fabric sync package (core 2t).</p>
  ^/
 public final class AbilityMenuScreen extends Screen {
 
@@ -8679,13 +8680,14 @@ public final class AbilityMenuScreen extends Screen {
 
     @Override
     public void onClose() {
-        // The remembered filters are session preferences on fabric (the
-        // config file stays read-only on disk); bar contents never are.
-        // The subcategory rides its owning tab (owner's brief).
+        // The remembered filters are session preferences on fabric; the
+        // close is the commit point (2h-3h) - the write preserves every
+        // key the menu does not own. The subcategory rides its tab.
         HotbarClientConfig.setMenuSubCategory(subCategoryFilter == null ? ""
                 : (selectedTab == null ? "" : selectedTab.toString())
                         + ";" + subCategoryFilter);
         HotbarClientConfig.setMenuTab(selectedTab == null ? "" : selectedTab.toString());
+        HotbarClientConfig.writeBack();
         super.onClose();
     }
 
